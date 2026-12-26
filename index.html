@@ -7,17 +7,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Canh short">
 <title>Canh short đỉnh cũ</title>
+<meta name="theme-color" content="#ffffff">
+<script>try{const k=localStorage.getItem("cbs_nen"); if(k==="sang"||k==="toi") document.documentElement.dataset.nen=k}catch{}</script>
 <style>
 :root{
   --nen:#ffffff; --the:#ffffff; --o:#f2f4f3; --muc:#17211d; --phu:#5d6b65; --vien:#e6eae8;
   --giam:#c8323f; --tang:#16845b; --nhan:#17211d; --nhan-chu:#ffffff; --canh:#8a5a00; --canh-nen:#fff3d6; --e20:#2563eb; --e50:#a21caf; --e200:#c2620a;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-nen=sang]){
   --nen:#121715; --the:#121715; --o:#1f2724; --muc:#e9efec; --phu:#9aa9a2; --vien:#28312d;
   --giam:#ff6b74; --tang:#3cc48d; --nhan:#e9efec; --nhan-chu:#101513; --canh:#ffd27a; --canh-nen:#352a10; --e20:#6ea0ff; --e50:#e07bf0; --e200:#f2a04a;
   color-scheme:dark;
 }}
+:root[data-nen=toi]{
+  --nen:#121715; --the:#121715; --o:#1f2724; --muc:#e9efec; --phu:#9aa9a2; --vien:#28312d;
+  --giam:#ff6b74; --tang:#3cc48d; --nhan:#e9efec; --nhan-chu:#101513; --canh:#ffd27a; --canh-nen:#352a10; --e20:#6ea0ff; --e50:#e07bf0; --e200:#f2a04a;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 .khung{max-width:1440px;margin:0 auto;padding:20px 16px 48px}
@@ -79,6 +86,7 @@ details[open] summary{margin-bottom:12px}
 #cv{display:block;width:100%;height:min(74vh,680px);min-height:470px;touch-action:pan-y;cursor:crosshair}
 #soi{min-height:20px;font-size:12px}
 .chicomay{display:none}
+#nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
 .motai{margin-top:10px}
 .loaitt{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:6px 0 4px}
 .loaitt::-webkit-scrollbar{display:none}
@@ -122,6 +130,7 @@ details[open] summary{margin-bottom:12px}
   <header>
     <div><h1>Canh short đỉnh cũ</h1><div id="trangthai" role="status">Chưa quét nhiều coin</div></div>
     <div class="nut">
+      <button id="nen" type="button"></button>
       <button id="mau">Xem mẫu</button>
       <button id="chay" class="chinh" hidden>Bắt đầu canh</button>
     </div>
@@ -138,7 +147,7 @@ details[open] summary{margin-bottom:12px}
     <main>
       <section id="p0">
         <div class="dauchart">
-          <div><form id="fchart"><input id="csym" list="dscoin" value="4USDT" aria-label="Tên coin, bấm để đổi" autocapitalize="characters" autocomplete="off" required><datalist id="dscoin"></datalist>
+          <div><form id="fchart"><input id="csym" list="dscoin" value="BTCUSDT" aria-label="Tên coin, bấm để đổi" autocapitalize="characters" autocomplete="off" required><datalist id="dscoin"></datalist>
             <span class="nhanvc" id="vc">Vĩnh cửu</span><button class="chinh" id="momo" hidden>Mở</button></form>
             <div id="gialon">-</div><div id="giaphu">&nbsp;</div></div>
           <dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl>
@@ -162,7 +171,7 @@ details[open] summary{margin-bottom:12px}
       </section>
       <section id="p2" hidden>
         <form class="tim" id="form">
-          <label class="dai">Coin<input id="coin" value="4USDT" autocapitalize="characters" autocomplete="off" required></label>
+          <label class="dai">Coin<input id="coin" value="BTCUSDT" autocapitalize="characters" autocomplete="off" required></label>
           <label class="dai">Số ngày<input id="ngay" type="number" min="3" max="180" value="30" required></label>
           <button class="chinh" id="nutxem">Xem lại</button>
         </form>
@@ -422,8 +431,9 @@ $("mau").onclick = () => {
   let o=.0098, t0=Math.floor(Date.now()/M15)*M15-(dong.length-1)*M15;
   const n=dong.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)+3e-5,l:Math.min(o,d)-3e-5,c:d}; o=d; return k});
   n[15].h=.010929; n[24].l=.00975; n[26].h=.01067; n[27].h=.01077;
+  for(const q of n) for(const k of "ohlc") q[k]*=1e7;
   const s=timSetup(n,26,MAC_DINH);
-  them({...s, coin:"4USDT", mau:true, gia:.01058, e200:.0083, luc:Date.now(), nen:n});
+  them({...s, coin:"BTCUSDT", mau:true, gia:105800, e200:83000, luc:Date.now(), nen:n});
 };
 
 /* ---- Xem lại quá khứ ---- */
@@ -448,6 +458,21 @@ $("form").onsubmit = async e => {
   nut.disabled=false; nut.textContent="Xem lại";
 };
 
+/* ---- Nền sáng, tối ---- */
+const dangToi = () => {const k=document.documentElement.dataset.nen; return k ? k==="toi" : matchMedia("(prefers-color-scheme:dark)").matches};
+function veNen(){
+  const toi = dangToi();
+  $("nen").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${toi?'<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.600 5.600L7 7m10 10l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'}</svg>`;
+  $("nen").setAttribute("aria-label", toi ? "Chuyển sang nền sáng" : "Chuyển sang nền tối");
+  document.querySelector("meta[name=theme-color]").content = toi ? "#121715" : "#ffffff";
+  ve();
+}
+$("nen").onclick = () => {
+  const k = dangToi() ? "sang" : "toi";
+  document.documentElement.dataset.nen = k; try{localStorage.setItem("cbs_nen",k)}catch{}
+  veNen();
+};
+
 /* ---- Tab, thông số ---- */
 function moTab(k){
   for(const j of [0,1,2,3,4]){if(j!==3) $("p"+j).hidden = j!==k; $("tab"+j).setAttribute("aria-selected", j===k)}
@@ -459,7 +484,7 @@ function moTab(k){
 for(const k of [0,1,2,3,4]) $("tab"+k).onclick = () => moTab(k);
 function veTS(){
   $("ts").innerHTML = TS.map(([k,ten,a,b]) => a==="text"
-    ? `<label class="dai">${ten}<input data-k="${k}" value="${esc(c[k])}" placeholder="4USDT, SOLUSDT"></label>`
+    ? `<label class="dai">${ten}<input data-k="${k}" value="${esc(c[k])}" placeholder="BTCUSDT, SOLUSDT"></label>`
     : `<label>${ten}<input data-k="${k}" type="number" step="any" min="${a}" max="${b}" value="${c[k]}"></label>`).join("");
 }
 $("ts").onchange = e => {
@@ -474,7 +499,7 @@ $("ts").onchange = e => {
 $("macdinh").onclick = () => {c={...MAC_DINH}; kho.ghi("cbs_ts",c); veTS(); tinh()};
 /* ---- Thị trường ---- */
 const LOAI = {thich:"Yêu thích", tang:"Tăng giá", giam:"Giảm giá", kl:"KL 24h", moi:"Mới", tradfi:"TradFi"};
-const T = {loai:"tang", so:20, ds:[], thich:new Set(kho.doc("cbs_thich",["4USDT"])), mau:false, hen:0, lan:0};
+const T = {loai:"tang", so:20, ds:[], thich:new Set(kho.doc("cbs_thich2",["BTCUSDT"])), mau:false, hen:0, lan:0};
 function veTT(){
   if(!T.ds.some(x=>x.tradfi) && T.loai==="tradfi") T.loai = "tang";
   $("loaitt").innerHTML = Object.entries(LOAI).filter(([k])=>k!=="tradfi"||T.ds.some(x=>x.tradfi)).map(([k,t])=>`<button data-loai="${k}" aria-pressed="${k===T.loai}">${t}</button>`).join("");
@@ -509,7 +534,7 @@ async function moTT(){                  // làm mới mỗi 10 giây khi đang m
 }
 function mauTT(){
   clearTimeout(T.hen); T.lan++; T.mau = true; baoLoi("");
-  T.ds = [["SKYAIUSDT",.11109,38.24,91],["MOVEUSDT",.004867,34.41,64],["4USDT",.01058,27.7,160],["IDUSDT",.02068,16.11,42],["IDOLUSDT",.029146,13.4,23],["MEUSDT",.03187,10.81,31],["MAU1USDT",1.234,-4.2,55],["MAU2USDT",.0456,-9.75,18]]
+  T.ds = [["SKYAIUSDT",.11109,38.24,91],["MOVEUSDT",.004867,34.41,64],["BTCUSDT",105800,2.7,9500],["IDUSDT",.02068,16.11,42],["IDOLUSDT",.029146,13.4,23],["MEUSDT",.03187,10.81,31],["MAU1USDT",1.234,-4.2,55],["MAU2USDT",.0456,-9.75,18]]
     .map(([s,g,p,q],i)=>({s,g,p,q:q*1e6,t:Date.now()-i*864e5*9}));
   veTT();
 }
@@ -518,12 +543,12 @@ $("timcoin").oninput = () => {T.so=20; veTT()};
 $("xemthem").onclick = () => {T.so+=30; veTT()};
 $("dstt").onclick = e => {
   const k = e.target.closest("[data-sao]")?.dataset.sao; if(!k) return;
-  T.thich.has(k) ? T.thich.delete(k) : T.thich.add(k); kho.ghi("cbs_thich",[...T.thich]); veTT();
+  T.thich.has(k) ? T.thich.delete(k) : T.thich.add(k); kho.ghi("cbs_thich2",[...T.thich]); veTT();
 };
 
 /* ---- Chart trực tiếp ---- */
 const cv = $("cv"), KTG = {"5m":"5p","15m":"15p","30m":"30p","1h":"1h","4h":"4h"};
-const C = {sym:"4USDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, ...kho.doc("cbs_chart",{})};
+const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, ...kho.doc("cbs_chart2",{})};
 if(!KTG[C.tf]) C.tf = "15m";
 
 function tinh(){                       // tính lại chỉ báo và đề xuất
@@ -674,7 +699,7 @@ async function moChart(sym, tf){
     if(lan !== C.lan) return;
     if(!n.length) throw Error("Coin này chưa có dữ liệu.");
     Object.assign(C, {sym, tf, n, mau:false, daKeu:null, soi:null, t24:sym===C.sym?C.t24:null, dem:0});
-    kho.ghi("cbs_chart", {sym, tf}); baoLoi(""); veCuoi(); tinh(); nutMo(); lay24(lan);
+    kho.ghi("cbs_chart2", {sym, tf}); baoLoi(""); veCuoi(); tinh(); nutMo(); lay24(lan);
     capNhat(lan);
   }catch(e){
     if(lan !== C.lan) return;
@@ -710,7 +735,8 @@ function moMau(){                       // dữ liệu mẫu, không cần mạn
   let o=dich[0]; const t0=Math.floor(Date.now()/M15)*M15-(dich.length-1)*M15;
   const n=dich.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)*1.003,l:Math.min(o,d)*.997,c:d,v:2e8+3e10*Math.abs(d/o-1)}; o=d; return k}), L=n.length;
   n[L-12].h=.010929; n[L-3].l=.00975; n[L-1].h=.01067;
-  Object.assign(C,{sym:"4USDT",tf:"15m",n,mau:true,daKeu:null,soi:null,t24:null}); $("csym").value="4USDT"; veTF("15m"); veCuoi(); tinh(); nutMo();
+  for(const q of n){for(const k of "ohlc") q[k]*=1e7; q.v/=1e6}
+  Object.assign(C,{sym:"BTCUSDT",tf:"15m",n,mau:true,daKeu:null,soi:null,t24:null}); $("csym").value="BTCUSDT"; veTF("15m"); veCuoi(); tinh(); nutMo();
 }
 function veTF(tf){$("tf").innerHTML = Object.entries(KTG).map(([k,t])=>`<button data-tf="${k}" aria-pressed="${k===tf}">${t}</button>`).join("")}
 $("tf").onclick = e => {const k=e.target.dataset.tf; if(k) moChart($("csym").value||C.sym, k)};
@@ -746,11 +772,11 @@ cv.onpointerup = cv.onpointercancel = e => {tay.delete(e.pointerId); cu=null};
 cv.onpointerleave = e => {if(e.pointerType==="mouse"){C.soi=null; ve()}};
 cv.addEventListener("wheel", e => {if(!C.n.length) return; e.preventDefault(); zoom(cho2(e).x, e.deltaY>0?1.12:.89)}, {passive:false});
 new ResizeObserver(ve).observe(cv);
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change", ve);
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", veNen);
 
 addEventListener("resize", () => {if(innerWidth>820 && document.body.classList.contains("ts")) moTab(0)});
 if(innerWidth > 820) $("caidat").open = true;
-veTS(); veTinHieu(); moChart(C.sym, C.tf);
+veNen(); veTS(); veTinHieu(); moChart(C.sym, C.tf);
 goi("ticker/price").then(d => {$("dscoin").innerHTML = d.map(x=>x.symbol).filter(s=>/USDT$/.test(s)).sort().map(s=>`<option value="${esc(s)}">`).join("")}).catch(()=>{});
 </script>
 </body>
