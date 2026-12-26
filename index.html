@@ -87,7 +87,13 @@ details[open] summary{margin-bottom:12px}
 #soi{min-height:20px;font-size:12px}
 .chicomay{display:none}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
-.oche{position:relative}
+.oche,.ohop{position:relative}
+#batshort{position:absolute;top:0;right:4px;width:62px;min-height:48px;padding:0;border:0;background:none;display:grid;place-items:center}
+#batshort i{display:block;width:44px;height:26px;border-radius:13px;background:var(--phu);position:relative;transition:background .15s}
+#batshort i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--nen);transition:transform .15s}
+#batshort[aria-checked=true] i{background:var(--tang)}#batshort[aria-checked=true] i::after{transform:translateX(18px)}
+#dx .dau{padding-right:58px}
+@media(prefers-reduced-motion:reduce){#batshort i,#batshort i::after{transition:none}}
 #trucgia{position:absolute;top:0;right:0;touch-action:none;cursor:ns-resize}
 #tudong{position:absolute;left:0;top:26px;min-height:32px;padding:0 9px;font-size:13px;background:var(--o)}
 #p0,header,.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -158,7 +164,7 @@ details[open] summary{margin-bottom:12px}
             <div id="gialon">-</div><div id="giaphu">&nbsp;</div></div>
           <dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl>
         </div>
-        <div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div>
+        <div class="ohop"><div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div><button id="batshort" type="button" role="switch" aria-checked="true" aria-label="Chỉ báo short"><i></i></button></div>
         <div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
         <div class="oche"><canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas><div id="trucgia" title="Kéo lên xuống để chỉnh độ cao, chạm hai lần để về tự động"></div><button id="tudong" type="button" hidden>Tự động</button></div>
         <p class="ghi" id="soi">Kéo ngang để xem nến cũ, chụm để phóng to. Kéo cột giá lên xuống để chỉnh độ cao chart.</p>
@@ -554,7 +560,7 @@ $("dstt").onclick = e => {
 
 /* ---- Chart trực tiếp ---- */
 const cv = $("cv"), KTG = {"5m":"5p","15m":"15p","30m":"30p","1h":"1h","4h":"4h"};
-const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, ...kho.doc("cbs_chart2",{})};
+const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, short:kho.doc("cbs_short",true)!==false, ...kho.doc("cbs_chart2",{})};
 if(!KTG[C.tf]) C.tf = "15m";
 
 function tinh(){                       // tính lại chỉ báo và đề xuất
@@ -588,6 +594,11 @@ async function lay24(lan){
 }
 function veDeXuat(){
   veGia();
+  $("batshort").setAttribute("aria-checked", C.short);
+  if(!C.short){
+    $("dx").innerHTML = '<div class="dau"><span class="tt" style="color:var(--phu)">Chỉ báo short đang tắt</span></div>';
+    $("qk").textContent = ""; C.daKeu = null; return;
+  }
   const [k, s] = trangThai(), gia = C.gia.at(-1), e2 = C.e[2].at(-1);
   const tt = {vao:"Đủ điều kiện short", cho:"Chờ giá hồi lên vùng vào", chay:"Đã qua điểm vào, không vào đuổi", "":"Đứng ngoài, chưa có setup"}[k];
   const mota = {
@@ -606,6 +617,10 @@ function veDeXuat(){
   if(khoa && C.daKeu!==null && khoa!==C.daKeu){keu(); if(document.hidden) document.title = `(${++chuaXem}) Tín hiệu short`}
   C.daKeu = khoa ?? C.daKeu ?? "";
 }
+$("batshort").onclick = () => {
+  C.short = !C.short; kho.ghi("cbs_short", C.short);
+  if(C.n.length) tinh(); else $("batshort").setAttribute("aria-checked", C.short);
+};
 function ve(){
   const W = cv.clientWidth, H = cv.clientHeight, n = C.n;
   if(!W || !n.length) return;
@@ -617,7 +632,7 @@ function ve(){
   const sg = v => v.toLocaleString("vi-VN",{minimumFractionDigits:le1,maximumFractionDigits:le1});
   g.font = "600 12px system-ui,sans-serif";
   const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+20); g.font = "12px system-ui,sans-serif";
-  const [k, s] = trangThai(), PW = W-rong, DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
+  const [k, s] = C.short ? trangThai() : ["", null], DS = C.short ? C.ds : [], PW = W-rong, DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
   const a = Math.max(0,Math.floor(tr)), z = Math.min(n.length-1,Math.ceil(C.phai)), X = i => (i-tr+.5)*b;
   let lo = Infinity, hi = 0;
   for(let i=a;i<=z;i++){lo=Math.min(lo,n[i].l); hi=Math.max(hi,n[i].h)}
@@ -640,7 +655,7 @@ function ve(){
   g.save(); g.beginPath(); g.rect(0,0,PW,PH); g.clip();
   const net = (x1,x2,v,mau,dash=[5,4],w=1) => {g.strokeStyle=mau; g.lineWidth=w; g.setLineDash(dash); g.beginPath(); g.moveTo(x1,Y(v)); g.lineTo(x2,Y(v)); g.stroke(); g.setLineDash([])};
   const o = (x1,x2,v1,v2,mau) => {g.globalAlpha=.15; g.fillStyle=mau; g.fillRect(x1,Math.min(Y(v1),Y(v2)),x2-x1,Math.abs(Y(v1)-Y(v2))); g.globalAlpha=1};
-  for(const q of C.ds){
+  for(const q of DS){
     if(q.j < a || q.iDinh > z) continue;
     const x1=X(q.i)-b/2, x2=Math.max(X(q.j)+b/2, x1+b);
     o(x1,x2,q.vao,q.sl,m("giam")); o(x1,x2,q.vao,q.tp,m("tang"));
@@ -659,7 +674,7 @@ function ve(){
   });
   g.font="600 12px system-ui,sans-serif"; g.textAlign="center";
   const chu = (t,x,y,mau) => {g.lineWidth=4; g.lineJoin="round"; g.strokeStyle=m("the"); g.strokeText(t,x,y); g.fillStyle=mau; g.fillText(t,x,y)};
-  for(const q of C.ds){
+  for(const q of DS){
     if(q.j < a || q.i > z) continue;
     chu("SHORT", X(q.i), Math.max(30,Y(q.sl)-10), m("giam"));
     if(q.kq==="TP") chu("TP", X(q.j), Math.min(PH-8,Y(q.tp)+12), m("tang"));
@@ -793,18 +808,18 @@ cv.onpointerup = e => {
 cv.onpointercancel = e => {tay.delete(e.pointerId); cu=null; C.soi=null; ve()};
 cv.oncontextmenu = e => e.preventDefault();
 /* kéo cột giá: lên là kéo cao chart, xuống là ép thấp */
-const tg = $("trucgia"); let keo = null, chamCuoi = 0;
+const tg = $("trucgia"); let keo = null, chamCuoi = -1e9;
 const veTuDong = () => {C.tay=null; cv.style.touchAction=""; ve()};
 tg.onpointerdown = e => {
   if(!C.n.length) return;
   e.preventDefault();
-  if(e.timeStamp-chamCuoi < 320){chamCuoi=0; veTuDong(); return}
+  if(e.timeStamp-chamCuoi < 320){chamCuoi=-1e9; veTuDong(); return}
   chamCuoi=e.timeStamp; keo={y:e.clientY,...C.vung}; try{tg.setPointerCapture(e.pointerId)}catch{}
 };
 tg.onpointermove = e => {
   if(!keo) return;
   const dy=e.clientY-keo.y; if(!C.tay && Math.abs(dy)<4) return;
-  chamCuoi=0;
+  chamCuoi=-1e9;
   const giua=(keo.lo+keo.hi)/2, nua=Math.max(C.goc*.05,Math.min(C.goc*10,(keo.hi-keo.lo)*Math.exp(dy/160)))/2;
   C.tay={lo:giua-nua,hi:giua+nua}; C.soi=null; cv.style.touchAction="none"; ve();
 };
