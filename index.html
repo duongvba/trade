@@ -154,6 +154,19 @@ details[open] summary{margin-bottom:12px}
   #vc{display:none}.motchart b{font-size:15px}.motchart .g{font-size:15px}
   #gialon{font-size:32px}#csym{width:112px;font-size:22px}.tk24{font-size:12px;gap:3px 10px;padding-top:8px}
   .khungtg button{flex:1;padding:0}}
+@media(max-width:600px){           /* cỡ chữ gọn cho điện thoại; ô nhập giữ 16px để iPhone không tự phóng to */
+  body{font-size:14px}h1{font-size:16px}h2{font-size:15px}#trangthai{font-size:12px}
+  .nut button{font-size:13px;min-height:38px;padding:0 11px}#nen{width:38px}#nen svg{width:18px;height:18px}
+  #csym{font-size:19px;min-height:36px}#icchart .ic{width:26px;height:26px}#gialon{font-size:27px}#giaphu{font-size:12px}
+  .tk24{font-size:11px;gap:3px 9px;padding-top:6px}
+  #dx .tt{font-size:15px}.ghi{font-size:12px}.canh{font-size:12.5px}.trong{font-size:13px}
+  .muc small,.muc em,.tk small{font-size:11.5px}.muc strong{font-size:14.5px}#dx .muc strong{font-size:12.5px}.tk strong{font-size:18px}
+  .khungtg button{font-size:13px;min-height:38px}#bangsoi{font-size:10.5px}#venow{font-size:11px}#nhay{font-size:12px}
+  .loaitt button{font-size:13.5px}.hqdau .loaitt button{font-size:13px}.dongth{font-size:12.5px}.dongth small{font-size:11.5px}
+  .cottt{font-size:11.5px}.motchart{min-height:56px}.motchart b,.motchart .g{font-size:14px}.motchart small{font-size:11.5px}
+  .pct{font-size:13px;padding:7px 0}.dongtt{grid-template-columns:32px minmax(0,1fr) auto 76px}.ic{width:28px;height:28px}
+  .dau b{font-size:15.5px}.dau>span{font-size:12px}label,.tim label{font-size:13px}.tab button{font-size:11px;min-height:48px}.tab svg{width:22px;height:22px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -718,11 +731,12 @@ function ve(){
   const d = devicePixelRatio||1, g = cv.getContext("2d"), css = getComputedStyle(document.documentElement), kmau = {}, m = k => kmau[k] ??= css.getPropertyValue("--"+k).trim();
   if(cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)){cv.width = Math.round(W*d); cv.height = Math.round(H*d)}
   g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H);
-  g.font = "12px system-ui,sans-serif"; g.textBaseline = "middle";
+  const FT = (W<600?10.5:12)+"px system-ui,sans-serif";
+  g.font = FT; g.textBaseline = "middle";
   const le1 = Math.min(8,Math.max(...n.slice(-30).map(q=>(String(+q.c.toFixed(10)).match(/e-(\d+)$/)?.[1]|0) || (String(q.c).split(".")[1]||"").length)));
   const sg = v => v.toLocaleString("vi-VN",{minimumFractionDigits:le1,maximumFractionDigits:le1});
-  g.font = "600 12px system-ui,sans-serif";
-  const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+20); g.font = "12px system-ui,sans-serif";
+  g.font = "600 "+FT;
+  const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+20); g.font = FT;
   const [k, s] = C.short ? trangThai() : ["", null], DS = C.short ? C.ds : [], PW = W, AX = W-rong, DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
   const a = Math.max(0,Math.floor(tr)), z = Math.min(n.length-1,Math.ceil(C.phai)), X = i => (i-tr+.5)*b;
   let lo = Infinity, hi = 0;
@@ -767,7 +781,7 @@ function ve(){
     for(let i=a;i<=z;i++) if(e[i]!=null){bd?g.lineTo(X(i),Y(e[i])):g.moveTo(X(i),Y(e[i])); bd=true}
     g.stroke();
   });
-  g.font="600 12px system-ui,sans-serif"; g.textAlign="center";
+  g.font="600 "+FT; g.textAlign="center";
   const chu = (t,x,y,mau) => {g.lineWidth=4; g.lineJoin="round"; g.strokeStyle=m("the"); g.strokeText(t,x,y); g.fillStyle=mau; g.fillText(t,x,y)};
   for(const q of DS){
     if(q.j < a || q.i > z) continue;
@@ -777,7 +791,7 @@ function ve(){
   }
   let ch=-1, th=-1;
   for(let i=a;i<=z;i++){const x=X(i); if(x<0||x>AX) continue; if(ch<0||n[i].h>n[ch].h) ch=i; if(th<0||n[i].l<n[th].l) th=i}
-  g.font="12px system-ui,sans-serif";
+  g.font=FT;
   if(ch>=0) for(const [i,v] of [[ch,n[ch].h],[th,n[th].l]]){
     const x=X(i), y=Y(v), h=x<AX/2?1:-1; g.strokeStyle=m("muc"); g.lineWidth=1; g.beginPath(); g.moveTo(x,y); g.lineTo(x+h*18,y); g.stroke();
     g.textAlign=h>0?"left":"right"; chu(sg(v),x+h*21,y,m("muc"));
@@ -788,7 +802,7 @@ function ve(){
   if(!thayCuoi){vn.textContent=sg(gia)+" ›"; vn.style.right=rong+10+"px"; vn.style.top=Math.max(26,Math.min(PH-32,Y(gia)-13))+"px"}
   // RSI và khối lượng
   const isoi = C.soi ? Math.max(0,Math.round(C.soi.x/b+tr-.5)) : -1, ii = C.soi && isoi<n.length ? isoi : n.length-1, mau3 = [m("e20"),m("e50"),m("e200")];
-  const chuthich = (y, ds) => {let x=2; g.font="12px system-ui,sans-serif"; g.textAlign="left"; for(const [t,cl] of ds){const w=g.measureText(t).width; if(x+w>W) break; g.fillStyle=cl; g.fillText(t,x,y); x+=w+10}};
+  const chuthich = (y, ds) => {let x=2; g.font=FT; g.textAlign="left"; for(const [t,cl] of ds){const w=g.measureText(t).width; if(x+w>W) break; g.fillStyle=cl; g.fillText(t,x,y); x+=w+10}};
   g.strokeStyle=m("vien"); g.lineWidth=1; for(const y of [PH,R2,DH]){g.beginPath(); g.moveTo(0,y+.5); g.lineTo(W,y+.5); g.stroke()}
   const YR = v => R2-4-(v/100)*(R2-4-R1);
   g.save(); g.beginPath(); g.rect(0,PH,PW,DH-PH); g.clip();
@@ -797,7 +811,7 @@ function ve(){
   let vm=0; for(let i=a;i<=z;i++) vm=Math.max(vm,n[i].v||0);
   for(let i=a;i<=z;i++){const h=(n[i].v||0)/(vm||1)*(DH-V1-2); g.fillStyle=m(n[i].c>=n[i].o?"tang":"giam"); g.fillRect(X(i)-b*.36,DH-h,Math.max(1,b*.72),h)}
   g.restore();
-  g.font="12px system-ui,sans-serif"; g.textAlign="left"; g.fillStyle=m("phu"); 
+  g.font=FT; g.textAlign="left"; g.fillStyle=m("phu"); 
   g.globalAlpha=.85; g.fillStyle=m("nen"); g.fillRect(0,0,PW,19); g.globalAlpha=1;
   chuthich(10,[20,50,200].map((k,j)=>[`EMA${k}: ${C.e[j][ii]==null?"-":so(+C.e[j][ii].toPrecision(5))}`,mau3[j]]));
   chuthich(PH+11,[6,12,24].map((k,j)=>[`RSI${k}: ${C.r[j][ii]==null?"-":so(+C.r[j][ii].toFixed(1))}`,mau3[j]]));
@@ -814,7 +828,7 @@ function ve(){
     dat.push(y); g.fillStyle=t.nen; g.beginPath(); g.roundRect(AX+3,y-9,rong-6,18,4); g.fill();
     g.fillStyle=t.mau; g.textAlign="left"; g.fillText(t.chu,AX+8,y+.5);
   }
-  g.font="12px system-ui,sans-serif"; g.fillStyle=m("phu");
+  g.font=FT; g.fillStyle=m("phu");
   for(const t of nhan) if(t.y>24 && t.y<PH-6 && !dat.some(y=>Math.abs(y-t.y)<16)) chu(t.chu,AX+8,t.y,m("phu"));
   veSoi();
   function veSoi(){                     // đường soi, nhãn giá, giờ và bảng số liệu
@@ -823,7 +837,7 @@ function ve(){
     g.strokeStyle=m("muc"); g.lineWidth=1; g.setLineDash([3,3]); g.beginPath(); g.moveTo(x,20); g.lineTo(x,DH); g.moveTo(0,y); g.lineTo(AX,y); g.stroke(); g.setLineDash([]);
     g.fillStyle=m("muc"); g.beginPath(); g.arc(x,y,2.5,0,7); g.fill();
     const yn=Math.max(37,Math.min(PH-17,y)); g.beginPath(); g.roundRect(AX+1,yn-17,rong-2,34,5); g.fill();
-    g.fillStyle=m("nen"); g.textAlign="left"; g.font="600 12px system-ui,sans-serif"; g.fillText(sg(v),AX+7,yn-7); g.font="12px system-ui,sans-serif"; g.fillText(pt((v/gia-1)*100,2),AX+7,yn+8);
+    g.fillStyle=m("nen"); g.textAlign="left"; g.font="600 "+FT; g.fillText(sg(v),AX+7,yn-7); g.font=FT; g.fillText(pt((v/gia-1)*100,2),AX+7,yn+8);
     const tg=gio(q?q.t:n.at(-1).t+(isoi-n.length+1)*TFMS[C.tf]).replace(",",""), w=g.measureText(tg).width+14, xg=Math.max(0,Math.min(W-w,x-w/2));
     g.fillStyle=m("muc"); g.beginPath(); g.roundRect(xg,DH+2,w,20,5); g.fill(); g.fillStyle=m("nen"); g.fillText(tg,xg+7,DH+12.5);
     bs.hidden=!q; if(!q) return;
