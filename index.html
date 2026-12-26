@@ -88,6 +88,14 @@ details[open] summary{margin-bottom:12px}
 .chicomay{display:none}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
 .oche,.ohop{position:relative}
+#nhay{position:absolute;left:0;display:flex;align-items:center;background:var(--o);border-radius:8px;font-size:13px;font-weight:600}
+#nhay button{min-height:40px;width:42px;padding:0;border:0;background:none;font-size:20px;line-height:1}
+#hq{margin-top:18px}#hq h2{margin:0}
+.hqdau{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
+.hqdau .loaitt{margin:0;gap:18px}.hqdau .loaitt button{font-size:15px}
+.dongth{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--vien);border-radius:0;background:none;padding:8px 4px;font-weight:400;font-size:14px}
+.dongth[aria-current=true]{background:var(--o)}
+.dongth small{display:block;color:var(--phu);font-size:13px}.dongth b:last-child{text-align:right}
 .ic{position:relative;flex:none;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;font-size:13px;font-weight:700;color:var(--phu);background:var(--o)}
 .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ic.co{color:transparent;background:none}
 .ten{display:flex;align-items:center;gap:9px;min-width:0}.ten>span:last-child{min-width:0}
@@ -170,9 +178,9 @@ details[open] summary{margin-bottom:12px}
         </div>
         <div class="ohop"><div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div><button id="batshort" type="button" role="switch" aria-checked="true" aria-label="Chỉ báo short"><i></i></button></div>
         <div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
-        <div class="oche"><canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas><div id="trucgia" title="Kéo lên xuống để chỉnh độ cao, chạm hai lần để về tự động"></div><button id="tudong" type="button" hidden>Tự động</button></div>
+        <div class="oche"><canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas><div id="trucgia" title="Kéo lên xuống để chỉnh độ cao, chạm hai lần để về tự động"></div><button id="tudong" type="button" hidden>Tự động</button><div id="nhay" hidden><button type="button" id="truoc" aria-label="Tín hiệu trước">‹</button><span id="stt"></span><button type="button" id="saukia" aria-label="Tín hiệu sau">›</button></div></div>
         <p class="ghi" id="soi">Kéo ngang để xem nến cũ, chụm để phóng to. Kéo cột giá lên xuống để chỉnh độ cao chart.</p>
-        <p class="ghi" id="qk"></p>
+        <div id="hq" hidden><div class="hqdau"><h2>Hiệu quả chỉ báo</h2><div class="loaitt" id="songay" role="group" aria-label="Số ngày"></div></div><div id="hqnd"></div></div>
       </section>
       <section id="p4" hidden>
         <input id="timcoin" type="search" placeholder="Tìm coin" aria-label="Tìm coin" autocapitalize="characters" autocomplete="off">
@@ -324,8 +332,8 @@ async function goi(duong){
   if(!r.ok) throw Error("Binance trả về lỗi " + r.status + ".");
   return r.json();
 }
-const layNen = async (s, limit=499, start, tf="15m") =>
-  (await goi(`klines?symbol=${encodeURIComponent(s)}&interval=${tf}&limit=${limit}${start?"&startTime="+start:""}`))
+const layNen = async (s, limit=499, start, tf="15m", end) =>
+  (await goi(`klines?symbol=${encodeURIComponent(s)}&interval=${tf}&limit=${limit}${start?"&startTime="+start:""}${end?"&endTime="+end:""}`))
   .map(k => ({t:k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5]}));
 
 /* ---- Icon coin: thử lần lượt vài nguồn, không có thì hiện chữ cái đầu ---- */
@@ -583,7 +591,7 @@ $("dstt").onclick = e => {
 
 /* ---- Chart trực tiếp ---- */
 const cv = $("cv"), KTG = {"5m":"5p","15m":"15p","30m":"30p","1h":"1h","4h":"4h"};
-const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, short:kho.doc("cbs_short",true)!==false, ...kho.doc("cbs_chart2",{})};
+const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, ngay:kho.doc("cbs_ngay",30), chon:null, taiCu:false, short:kho.doc("cbs_short",true)!==false, ...kho.doc("cbs_chart2",{})};
 if(!KTG[C.tf]) C.tf = "15m";
 
 function tinh(){                       // tính lại chỉ báo và đề xuất
@@ -620,7 +628,7 @@ function veDeXuat(){
   $("batshort").setAttribute("aria-checked", C.short);
   if(!C.short){
     $("dx").innerHTML = '<div class="dau"><span class="tt" style="color:var(--phu)">Chỉ báo short đang tắt</span></div>';
-    $("qk").textContent = ""; C.daKeu = null; return;
+    C.daKeu = null; veHQ(); return;
   }
   const [k, s] = trangThai(), gia = C.gia.at(-1), e2 = C.e[2].at(-1);
   const tt = {vao:"Đủ điều kiện short", cho:"Chờ giá hồi lên vùng vào", chay:"Đã qua điểm vào, không vào đuổi", "":"Đứng ngoài, chưa có setup"}[k];
@@ -634,11 +642,63 @@ function veDeXuat(){
   <p class="ghi" style="margin-top:2px">${C.mau?"Dữ liệu mẫu. ":""}${mota} ${xh}</p>` + (s ? `<div class="muc">
   <div><small>Entry</small><strong>${mg(s.vao)}</strong></div><div><small>SL</small><strong class="do">${mg(s.sl)}</strong><em>${pt((s.sl/s.vao-1)*100)}</em></div>
   <div><small>TP</small><strong class="xanh">${mg(s.tp)}</strong><em>${pt((s.tp/s.vao-1)*100)}</em></div><div><small>Lời/lỗ</small><strong>${so(Math.round(s.rr*100)/100)}:1</strong></div></div>` : "");
-  const x = C.ds.filter(s=>s.kq), w = x.filter(s=>s.kq==="TP").length, R = x.reduce((a,s)=>a+s.R,0);
-  $("qk").textContent = x.length ? `Trên ${C.n.length} nến đang tải: ${w} lần chạm TP, ${x.length-w} lần chạm SL, tổng ${R>0?"+":""}${R.toLocaleString("vi-VN",{maximumFractionDigits:1})}R sau phí. Mẫu còn nhỏ, chỉ để tham khảo.` : `Chưa có tín hiệu nào hoàn tất trên ${C.n.length} nến đang tải.`;
+  veHQ();
   const khoa = k==="vao" ? s.tDinh+"_"+s.tDay : null;
   if(khoa && C.daKeu!==null && khoa!==C.daKeu){keu(); if(document.hidden) document.title = `(${++chuaXem}) Tín hiệu short`}
   C.daKeu = khoa ?? C.daKeu ?? "";
+}
+/* ---- Hiệu quả trên chart cũ ---- */
+const TFMS = {"5m":3e5,"15m":9e5,"30m":18e5,"1h":36e5,"4h":144e5};
+const canNen = () => Math.min(10000, Math.ceil(C.ngay*864e5/TFMS[C.tf]));
+let hqDau = "";
+function veHQ(){
+  $("hq").hidden = $("nhay").hidden = !C.short;
+  if(!C.short) return;
+  const ds = C.ds, vt = ds.findIndex(q=>q.tBao===C.chon);
+  $("nhay").hidden = !ds.length;
+  $("stt").textContent = vt<0 ? `${ds.length} tín hiệu` : `${vt+1}/${ds.length}`;
+  const dau = [C.sym,C.tf,C.ngay,C.n[0].t,C.taiCu,C.chon,C.mau,ds.map(q=>q.tBao+q.kq).join()].join("|");
+  if(dau===hqDau) return;               // không vẽ lại khi chưa có gì đổi
+  hqDau = dau;
+  $("songay").innerHTML = [10,30,90].map(d=>`<button data-ngay="${d}" aria-pressed="${d===C.ngay}">${d} ngày</button>`).join("");
+  const x = ds.filter(q=>q.kq), thang = x.filter(q=>q.kq==="TP").length, R = a => a.reduce((t,q)=>t+q.R,0);
+  const rr = v => (v>0?"+":"")+v.toLocaleString("vi-VN",{maximumFractionDigits:1})+"R", mR = v => v<0?"do":v>0?"xanh":"";
+  const nguoc = q => C.e[2][q.i]!=null && q.vao>C.e[2][q.i], coE = x.filter(q=>C.e[2][q.i]!=null);
+  const nhom = (ten,a) => a.length ? `${ten}: thắng ${a.filter(q=>q.kq==="TP").length}/${a.length}, ${rr(R(a))}. ` : "";
+  let chuoi=0, dai=0; for(const q of x){chuoi = q.kq==="SL"?chuoi+1:0; dai=Math.max(dai,chuoi)}
+  const thuc = Math.round((C.n.at(-1).t-C.n[0].t)/864e5);
+  $("hqnd").innerHTML = (C.mau ? '<p class="ghi">Dữ liệu mẫu, không phải kết quả thật.</p>' : C.taiCu ? '<p class="ghi">Đang tải thêm chart cũ</p>' : "") + (!ds.length ? `<div class="trong">Không có tín hiệu nào trong ${thuc} ngày. Thử xem nhiều ngày hơn hoặc đổi coin.</div>` :
+    `<div class="tk" style="margin-top:8px"><div><small>Tổng sau phí</small><strong class="${mR(R(x))}">${rr(R(x))}</strong></div><div><small>Tỷ lệ thắng</small><strong>${x.length?Math.round(thang/x.length*100)+"%":"-"}</strong></div>
+    <div><small>Chạm TP / SL</small><strong>${thang} / ${x.length-thang}</strong></div><div><small>Thua liền nhiều nhất</small><strong>${dai}</strong></div></div>
+    <p class="ghi">${nhom("Ngược EMA200",coE.filter(nguoc))}${nhom("Thuận EMA200",coE.filter(q=>!nguoc(q)))}Tính trên ${thuc} ngày. 1R là số tiền mất khi chạm SL, chưa tính funding và trượt giá.${x.length<50?" Dưới 50 lệnh thì chưa đủ để kết luận.":""}</p>
+    <div style="margin-top:10px">${[...ds].reverse().slice(0,60).map(q=>`<button class="dongth" data-toi="${q.tBao}" aria-current="${q.tBao===C.chon}"><span>${gio(q.tBao)}<small>Giảm ${q.giam.toLocaleString("vi-VN",{maximumFractionDigits:1})}%, entry ${mg(q.vao)}</small></span><b class="${q.kq==="TP"?"xanh":q.kq==="SL"?"do":""}">${q.kq?"Chạm "+q.kq:"Chưa xong"}</b><b class="${mR(q.R)}">${q.kq?rr(q.R):"-"}</b></button>`).join("")}</div>`);
+}
+function diToi(q, cuon){                // đưa chart tới một tín hiệu
+  C.chon = q.tBao; C.tay = null; C.soi = null; cv.style.touchAction = "";
+  C.so = Math.max(45, Math.min(C.n.length, 240, Math.round((q.j-q.iDinh)*1.7)));
+  C.phai = q.j + C.so*.22; kep(); veHQ();
+  if(cuon) $("tf").scrollIntoView({block:"start"});
+}
+const buocTH = b => {
+  const vt = C.ds.findIndex(q=>q.tBao===C.chon), m = vt<0 ? (b<0?C.ds.length-1:0) : Math.max(0,Math.min(C.ds.length-1,vt+b));
+  if(C.ds[m]) diToi(C.ds[m]);
+};
+$("truoc").onclick = () => buocTH(-1);
+$("saukia").onclick = () => buocTH(1);
+$("hqnd").onclick = e => {const t=+e.target.closest("[data-toi]")?.dataset.toi, q=t&&C.ds.find(q=>q.tBao===t); if(q) diToi(q,true)};
+$("songay").onclick = e => {const d=+e.target.dataset.ngay; if(!d || C.mau) return; C.ngay=d; kho.ghi("cbs_ngay",d); moChart(C.sym,C.tf)};
+async function taiCu(lan){              // tải dần nến cũ về phía trước
+  C.taiCu = true; veHQ();
+  try{
+    while(lan===C.lan && C.n.length < canNen()){
+      const can = canNen()-C.n.length, cu = await layNen(C.sym, Math.min(1500,Math.max(100,can)), 0, C.tf, C.n[0].t-1);
+      if(lan !== C.lan) return;
+      if(!cu.length) break;
+      C.n = cu.concat(C.n); C.phai += cu.length; tinh();
+      await cho(250);
+    }
+  }catch(e){if(lan===C.lan) baoLoi("Chưa tải hết chart cũ. "+e.message)}
+  if(lan===C.lan){C.taiCu = false; veHQ()}
 }
 $("batshort").onclick = () => {
   C.short = !C.short; kho.ghi("cbs_short", C.short);
@@ -660,10 +720,12 @@ function ve(){
   let lo = Infinity, hi = 0;
   for(let i=a;i<=z;i++){lo=Math.min(lo,n[i].l); hi=Math.max(hi,n[i].h)}
   if(s && C.phai >= n.length-1){lo=Math.min(lo,s.tp); hi=Math.max(hi,s.sl)}
+  const sel = DS.find(q=>q.tBao===C.chon && q.i>=a && q.i<=z);
+  if(sel){lo=Math.min(lo,sel.tp); hi=Math.max(hi,sel.sl)}
   const le = (hi-lo)*.07 || hi*.01; lo-=le; hi+=le*2.2;
   C.goc = hi-lo;
   if(C.tay){lo=C.tay.lo; hi=C.tay.hi}
-  Object.assign(C,{vung:{lo,hi},PW,PH}); $("trucgia").style.cssText=`width:${W-PW}px;height:${PH}px`; $("tudong").hidden=!C.tay;
+  Object.assign(C,{vung:{lo,hi},PW,PH}); $("trucgia").style.cssText=`width:${W-PW}px;height:${PH}px`; $("tudong").hidden=!C.tay; $("nhay").style.top=PH-46+"px";
   const Y = v => (hi-v)/(hi-lo)*PH;
   const tho = (hi-lo)/5, mu = 10**Math.floor(Math.log10(tho)), buoc = [1,2,2.5,5,10].map(x=>x*mu).find(x=>x>=tho);
   g.lineWidth = 1; g.textAlign = "left";
@@ -678,6 +740,7 @@ function ve(){
   g.save(); g.beginPath(); g.rect(0,0,PW,PH); g.clip();
   const net = (x1,x2,v,mau,dash=[5,4],w=1) => {g.strokeStyle=mau; g.lineWidth=w; g.setLineDash(dash); g.beginPath(); g.moveTo(x1,Y(v)); g.lineTo(x2,Y(v)); g.stroke(); g.setLineDash([])};
   const o = (x1,x2,v1,v2,mau) => {g.globalAlpha=.15; g.fillStyle=mau; g.fillRect(x1,Math.min(Y(v1),Y(v2)),x2-x1,Math.abs(Y(v1)-Y(v2))); g.globalAlpha=1};
+  if(sel){g.globalAlpha=.07; g.fillStyle=m("muc"); g.fillRect(X(sel.iDinh)-b/2,0,X(sel.j)-X(sel.iDinh)+b,PH); g.globalAlpha=1}
   for(const q of DS){
     if(q.j < a || q.iDinh > z) continue;
     const x1=X(q.i)-b/2, x2=Math.max(X(q.j)+b/2, x1+b);
@@ -722,7 +785,8 @@ function ve(){
   chuthich(PH+11,[6,12,24].map((k,j)=>[`RSI${k}: ${C.r[j][ii]==null?"-":so(+C.r[j][ii].toFixed(1))}`,mau3[j]]));
   chuthich(R2+11,[[`KL: ${gon(n[ii].v||0)}`,m("phu")]]);
   const the=[{y:Y(gia),chu:sg(gia),nen:m("muc"),mau:m("nen"),uu:0}];
-  if(s && k!=="chay" || s && C.phai>=n.length-1) the.push({y:Y(s.sl),chu:"SL",nen:m("giam"),mau:m("the")},{y:Y(s.vao),chu:"Entry",nen:m("canh"),mau:m("canh-nen")},{y:Y(s.tp),chu:"TP",nen:m("tang"),mau:m("the")});
+  if(sel) the.push({y:Y(sel.sl),chu:sg(sel.sl),nen:m("giam"),mau:m("the")},{y:Y(sel.vao),chu:sg(sel.vao),nen:m("canh"),mau:m("canh-nen")},{y:Y(sel.tp),chu:sg(sel.tp),nen:m("tang"),mau:m("the")});
+  else if(s && C.phai>=n.length-1) the.push({y:Y(s.sl),chu:"SL",nen:m("giam"),mau:m("the")},{y:Y(s.vao),chu:"Entry",nen:m("canh"),mau:m("canh-nen")},{y:Y(s.tp),chu:"TP",nen:m("tang"),mau:m("the")});
   if(C.soi){
     const i=Math.max(a,Math.min(z,Math.round(C.soi.x/b+tr-.5))), q=n[i], yy=Math.min(PH,C.soi.y);
     g.strokeStyle=m("phu"); g.lineWidth=1; g.setLineDash([3,3]); g.beginPath(); g.moveTo(X(i),20); g.lineTo(X(i),DH); g.moveTo(0,yy); g.lineTo(PW,yy); g.stroke(); g.setLineDash([]);
@@ -746,11 +810,11 @@ async function moChart(sym, tf){
   const lan = ++C.lan;
   clearTimeout(C.hen); $("csym").value = sym; rongTen(); veTF(tf);
   try{
-    const n = await layNen(sym, 1000, 0, tf);
+    const n = await layNen(sym, Math.min(1000,Math.ceil(C.ngay*864e5/TFMS[tf])), 0, tf);
     if(lan !== C.lan) return;
     if(!n.length) throw Error("Coin này chưa có dữ liệu.");
-    Object.assign(C, {sym, tf, n, mau:false, daKeu:null, soi:null, t24:sym===C.sym?C.t24:null, dem:0});
-    kho.ghi("cbs_chart2", {sym, tf}); baoLoi(""); veCuoi(); tinh(); nutMo(); lay24(lan);
+    Object.assign(C, {sym, tf, n, mau:false, daKeu:null, soi:null, t24:sym===C.sym?C.t24:null, dem:0, chon:null, taiCu:false});
+    kho.ghi("cbs_chart2", {sym, tf}); baoLoi(""); veCuoi(); tinh(); nutMo(); lay24(lan); taiCu(lan);
     capNhat(lan);
   }catch(e){
     if(lan !== C.lan) return;
@@ -782,12 +846,20 @@ function moMau(){                       // dữ liệu mẫu, không cần mạn
   const dich=[]; let g=.0078;
   for(let i=0;i<270;i++){g*=1+.0009+.006*Math.sin(i*1.7)*Math.cos(i*.37); dich.push(g)}
   const he=.00985/g; for(let i=0;i<dich.length;i++) dich[i]*=1+(he-1)*i/(dich.length-1);
-  dich.push(.00992,.01001,.00996,.01008,.01015,.01011,.01022,.0103,.01026,.01038,.01047,.01042,.01055,.01066,.01082,.0107,.0106,.0105,.0104,.0103,.0102,.0101,.01,.00983,.01025,.01058);
+  const mh=[.00992,.01001,.00996,.01008,.01015,.01011,.01022,.0103,.01026,.01038,.01047,.01042,.01055,.01066,.01082,.0107,.0106,.0105,.0104,.0103,.0102,.0101,.01,.00983,.01025,.01058];
+  const kq=["TP","SL","TP","TP","SL","TP",""], sua=[]; let nhan=1;
+  for(const x of kq){
+    const L=dich.length; mh.forEach(v=>dich.push(v*nhan)); sua.push([L,nhan]);
+    if(!x) break;
+    (x==="TP"?[.0104,.0102,.01,.0097,.0096,.0097]:[.0107,.0109,.0111,.0114,.0113,.0112]).forEach(v=>dich.push(v*nhan));
+    const g0=dich.at(-1); for(let i=0;i<34;i++) dich.push(g0*(1+.006*Math.sin(i*.9)));
+    nhan=dich.at(-1)/.00985;
+  }
   let o=dich[0]; const t0=Math.floor(Date.now()/M15)*M15-(dich.length-1)*M15;
-  const n=dich.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)*1.003,l:Math.min(o,d)*.997,c:d,v:2e8+3e10*Math.abs(d/o-1)}; o=d; return k}), L=n.length;
-  n[L-12].h=.010929; n[L-3].l=.00975; n[L-1].h=.01067;
-  for(const q of n){for(const k of "ohlc") q[k]=Math.round(q[k]*1e7); q.v/=1e6}
-  Object.assign(C,{sym:"BTCUSDT",tf:"15m",n,mau:true,daKeu:null,soi:null,t24:null}); $("csym").value="BTCUSDT"; veTF("15m"); veCuoi(); tinh(); nutMo();
+  const n=dich.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)*1.003,l:Math.min(o,d)*.997,c:d,v:2e8+3e10*Math.abs(d/o-1)}; o=d; return k});
+  for(const [L,x] of sua){n[L+14].h=.010929*x; n[L+23].l=.00975*x; n[L+25].h=.01067*x}
+  for(const q of n){for(const k of "ohlc") q[k]=Math.round(q[k]*1e7/nhan); q.v/=1e6}
+  Object.assign(C,{sym:"BTCUSDT",tf:"15m",n,mau:true,daKeu:null,soi:null,t24:null,chon:null,taiCu:false}); $("csym").value="BTCUSDT"; veTF("15m"); veCuoi(); tinh(); nutMo();
 }
 function veTF(tf){$("tf").innerHTML = Object.entries(KTG).map(([k,t])=>`<button data-tf="${k}" aria-pressed="${k===tf}">${t}</button>`).join("")}
 $("tf").onclick = e => {const k=e.target.dataset.tf; if(k) moChart($("csym").value||C.sym, k)};
