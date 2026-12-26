@@ -88,6 +88,12 @@ details[open] summary{margin-bottom:12px}
 .chicomay{display:none}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
 .oche,.ohop{position:relative}
+.hangtf{display:flex;align-items:stretch;border-bottom:1px solid var(--vien);position:relative}
+.hangtf .khungtg{border:0;flex:1;margin:0!important}
+.chonkieu{position:relative;display:grid;place-items:center;width:48px;color:var(--phu)}
+.chonkieu svg{width:20px;height:20px}
+.chonkieu select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.chonkieu:focus-within{outline:2px solid var(--tang);outline-offset:-3px;border-radius:6px}
 #nhay{position:absolute;left:0;display:flex;align-items:center;background:var(--o);border-radius:8px;font-size:13px;font-weight:600}
 #nhay button{min-height:40px;width:42px;padding:0;border:0;background:none;font-size:20px;line-height:1}
 #hq{margin-top:18px}#hq h2{margin:0}
@@ -136,7 +142,7 @@ details[open] summary{margin-bottom:12px}
 #xemthem{display:block;margin:10px auto;border:0;background:none;color:var(--phu)}
 [hidden]{display:none!important}
 @media(max-width:820px){
-  .oche{margin:0 -14px}#p0 .khungtg{margin:0 -14px;padding:0 6px}
+  .oche{margin:0 -14px}#p0 .hangtf{margin:0 -14px;padding-left:6px}
   .luoi{grid-template-columns:minmax(0,1fr)}
   .khung{padding:10px 14px 96px}
   header{margin-bottom:10px;flex-wrap:nowrap}h1{font-size:18px}
@@ -198,7 +204,8 @@ details[open] summary{margin-bottom:12px}
           <dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl>
         </div>
         <div class="ohop"><div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div><button id="batshort" type="button" role="switch" aria-checked="true" aria-label="Chỉ báo short"><i></i></button></div>
-        <div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
+        <div class="hangtf"><div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
+          <div class="chonkieu"><span id="ickieu"></span><select id="kieu" aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div class="oche"><canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas><div id="vtren"></div><div id="vduoi"></div><dl id="bangsoi" hidden></dl><div id="trucgia" title="Kéo lên xuống để chỉnh độ cao, chạm hai lần để về tự động"></div><button id="venow" type="button" aria-label="Về nến mới nhất" hidden></button><button id="tudong" type="button" aria-label="Độ cao tự động" title="Độ cao tự động" hidden>A</button><div id="nhay" hidden><button type="button" id="truoc" aria-label="Tín hiệu trước">‹</button><span id="stt"></span><button type="button" id="saukia" aria-label="Tín hiệu sau">›</button></div></div>
         <p class="ghi" id="soi">Giữ tay để soi giá, chạm để tắt. Chụm để phóng to. Kéo cột giá để chỉnh độ cao, bấm A để về tự động.</p>
         <div id="hq" hidden><div class="hqdau"><h2>Hiệu quả chỉ báo</h2><div class="loaitt" id="songay" role="group" aria-label="Số ngày"></div></div><div id="hqnd"></div></div>
@@ -612,7 +619,7 @@ $("dstt").onclick = e => {
 
 /* ---- Chart trực tiếp ---- */
 const cv = $("cv"), KTG = {"5m":"5p","15m":"15p","30m":"30p","1h":"1h","4h":"4h"};
-const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, ngay:kho.doc("cbs_ngay",30), chon:null, taiCu:false, short:kho.doc("cbs_short",true)!==false, ...kho.doc("cbs_chart2",{})};
+const C = {sym:"BTCUSDT", tf:"15m", n:[], ds:[], doi:null, phai:0, so:90, lan:0, mau:false, soi:null, daKeu:null, ngay:kho.doc("cbs_ngay",30), kieu:kho.doc("cbs_kieu","nen"), chon:null, taiCu:false, short:kho.doc("cbs_short",true)!==false, ...kho.doc("cbs_chart2",{})};
 if(!KTG[C.tf]) C.tf = "15m";
 
 function tinh(){                       // tính lại chỉ báo và đề xuất
@@ -739,8 +746,9 @@ function ve(){
   const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+20); g.font = FT;
   const [k, s] = C.short ? trangThai() : ["", null], DS = C.short ? C.ds : [], PW = W, AX = W-rong, DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
   const a = Math.max(0,Math.floor(tr)), z = Math.min(n.length-1,Math.ceil(C.phai)), X = i => (i-tr+.5)*b;
+  const dg = C.kieu==="duong"||C.kieu==="vung", tren = q => dg?q.c:q.h, duoi = q => dg?q.c:q.l;
   let lo = Infinity, hi = 0;
-  for(let i=a;i<=z;i++){lo=Math.min(lo,n[i].l); hi=Math.max(hi,n[i].h)}
+  for(let i=a;i<=z;i++){lo=Math.min(lo,duoi(n[i])); hi=Math.max(hi,tren(n[i]))}
   const thayCuoi = X(n.length-1) < W;     // nến mới nhất có đang trong màn hình
   if(s && thayCuoi){lo=Math.min(lo,s.tp); hi=Math.max(hi,s.sl)}
   const sel = DS.find(q=>q.tBao===C.chon && q.i>=a && q.i<=z);
@@ -771,10 +779,17 @@ function ve(){
     net(X(q.iDinh),x1,q.dinh,m("phu"));
   }
   if(k==="cho"){net(X(s.iDinh),PW,s.dinh,m("phu")); net(X(s.iDinh),PW,s.vao,m("giam"),[7,4],2)}
-  for(let i=a;i<=z;i++){
-    const q=n[i], x=X(i), len=q.c>=q.o; g.strokeStyle=g.fillStyle=m(len?"tang":"giam"); g.lineWidth=1;
+  const xam = C.kieu==="xam";
+  if(dg){
+    const ve1 = () => {g.beginPath(); for(let i=a;i<=z;i++) i===a?g.moveTo(X(i),Y(n[i].c)):g.lineTo(X(i),Y(n[i].c))};
+    if(C.kieu==="vung"){ve1(); g.lineTo(X(z),PH); g.lineTo(X(a),PH); g.closePath(); g.globalAlpha=.1; g.fillStyle=m("muc"); g.fill(); g.globalAlpha=1}
+    ve1(); g.strokeStyle=m("muc"); g.lineWidth=1.8; g.lineJoin="round"; g.stroke();
+  }else for(let i=a;i<=z;i++){
+    const q=n[i], x=X(i), len=q.c>=q.o; g.strokeStyle=g.fillStyle=m(xam?"muc":len?"tang":"giam"); g.lineWidth=1;
     g.beginPath(); g.moveTo(x,Y(q.h)); g.lineTo(x,Y(q.l)); g.stroke();
-    const t=Y(Math.max(q.o,q.c)); g.fillRect(x-b*.36,t,Math.max(1,b*.72),Math.max(1,Y(Math.min(q.o,q.c))-t));
+    const t=Y(Math.max(q.o,q.c)), h=Math.max(1,Y(Math.min(q.o,q.c))-t), w=Math.max(1,b*.72);
+    g.fillRect(x-b*.36,t,w,h);
+    if(xam && len && w>3 && h>3){g.fillStyle=m("nen"); g.fillRect(x-b*.36+1,t+1,w-2,h-2)}   // nến tăng rỗng ruột
   }
   C.e.forEach((e,j)=>{
     g.strokeStyle=m(["e20","e50","e200"][j]); g.lineWidth=j===2?2:1.4; g.beginPath(); let bd=false;
@@ -790,9 +805,9 @@ function ve(){
     if(q.kq==="SL") chu("SL", X(q.j)+(q.j-q.i<5?34:0), Math.max(30,Y(q.sl)-10), m("giam"));
   }
   let ch=-1, th=-1;
-  for(let i=a;i<=z;i++){const x=X(i); if(x<0||x>AX) continue; if(ch<0||n[i].h>n[ch].h) ch=i; if(th<0||n[i].l<n[th].l) th=i}
+  for(let i=a;i<=z;i++){const x=X(i); if(x<0||x>AX) continue; if(ch<0||tren(n[i])>tren(n[ch])) ch=i; if(th<0||duoi(n[i])<duoi(n[th])) th=i}
   g.font=FT;
-  if(ch>=0) for(const [i,v] of [[ch,n[ch].h],[th,n[th].l]]){
+  if(ch>=0) for(const [i,v] of [[ch,tren(n[ch])],[th,duoi(n[th])]]){
     const x=X(i), y=Y(v), h=x<AX/2?1:-1; g.strokeStyle=m("muc"); g.lineWidth=1; g.beginPath(); g.moveTo(x,y); g.lineTo(x+h*18,y); g.stroke();
     g.textAlign=h>0?"left":"right"; chu(sg(v),x+h*21,y,m("muc"));
   }
@@ -809,7 +824,7 @@ function ve(){
   g.strokeStyle=m("phu"); g.globalAlpha=.6; g.setLineDash([5,4]); for(const v of [30,70]){g.beginPath(); g.moveTo(0,YR(v)); g.lineTo(PW,YR(v)); g.stroke()} g.setLineDash([]); g.globalAlpha=1;
   C.r.forEach((e,j)=>{g.strokeStyle=mau3[j]; g.lineWidth=1.2; g.beginPath(); let bd=false; for(let i=a;i<=z;i++) if(e[i]!=null){bd?g.lineTo(X(i),YR(e[i])):g.moveTo(X(i),YR(e[i])); bd=true} g.stroke()});
   let vm=0; for(let i=a;i<=z;i++) vm=Math.max(vm,n[i].v||0);
-  for(let i=a;i<=z;i++){const h=(n[i].v||0)/(vm||1)*(DH-V1-2); g.fillStyle=m(n[i].c>=n[i].o?"tang":"giam"); g.fillRect(X(i)-b*.36,DH-h,Math.max(1,b*.72),h)}
+  for(let i=a;i<=z;i++){const h=(n[i].v||0)/(vm||1)*(DH-V1-2); g.globalAlpha=C.kieu==="nen"?1:.45; g.fillStyle=m(C.kieu!=="nen"?"phu":n[i].c>=n[i].o?"tang":"giam"); g.fillRect(X(i)-b*.36,DH-h,Math.max(1,b*.72),h)} g.globalAlpha=1;
   g.restore();
   g.font=FT; g.textAlign="left"; g.fillStyle=m("phu"); 
   g.globalAlpha=.85; g.fillStyle=m("nen"); g.fillRect(0,0,PW,19); g.globalAlpha=1;
@@ -905,6 +920,13 @@ function moMau(){                       // dữ liệu mẫu, không cần mạn
   Object.assign(C,{sym:"BTCUSDT",tf:"15m",n,mau:true,daKeu:null,soi:null,t24:null,chon:null,taiCu:false}); $("csym").value="BTCUSDT"; veTF("15m"); veCuoi(); tinh(); nutMo();
 }
 function veTF(tf){$("tf").innerHTML = Object.entries(KTG).map(([k,t])=>`<button data-tf="${k}" aria-pressed="${k===tf}">${t}</button>`).join("")}
+const ICK = {nen:'<path d="M7 4v3m0 8v4M17 4v5m0 6v5"/><path d="M5 7h4v8H5zM15 9h4v6h-4z" fill="currentColor"/>', xam:'<path d="M7 4v3m0 8v4M17 4v5m0 6v5"/><path d="M5 7h4v8H5zM15 9h4v6h-4z"/>', duong:'<path d="M3 17l5-6 4 3 8-9"/>', vung:'<path d="M3 17l5-6 4 3 8-9"/><path d="M3 20v-3l5-6 4 3 8-9v15z" fill="currentColor" stroke="none" opacity=".25"/>'};
+function veKieu(){
+  if(!ICK[C.kieu]) C.kieu="nen";
+  $("kieu").value=C.kieu;
+  $("ickieu").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICK[C.kieu]}</svg>`;
+}
+$("kieu").onchange = e => {C.kieu=e.target.value; kho.ghi("cbs_kieu",C.kieu); veKieu(); ve()};
 $("tf").onclick = e => {const k=e.target.dataset.tf; if(k) moChart($("csym").value||C.sym, k)};
 const rongTen = () => {
   const o=$("csym"), g=document.createElement("canvas").getContext("2d"), f=getComputedStyle(o); g.font=`700 ${f.fontSize} ${f.fontFamily}`;
@@ -1013,7 +1035,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", veNen);
 
 addEventListener("resize", () => {if(innerWidth>820 && document.body.classList.contains("ts")) moTab(0)});
 if(innerWidth > 820) $("caidat").open = true;
-veNen(); veTS(); veTinHieu(); moChart(C.sym, C.tf);
+veKieu(); veNen(); veTS(); veTinHieu(); moChart(C.sym, C.tf);
 goi("ticker/price").then(d => {$("dscoin").innerHTML = d.map(x=>x.symbol).filter(s=>/USDT$/.test(s)).sort().map(s=>`<option value="${esc(s)}">`).join("")}).catch(()=>{});
 </script>
 </body>
