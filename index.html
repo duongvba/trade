@@ -87,6 +87,12 @@ details[open] summary{margin-bottom:12px}
 #soi{min-height:20px;font-size:12px}
 .chicomay{display:none}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
+.oche{position:relative}
+#trucgia{position:absolute;top:0;right:0;touch-action:none;cursor:ns-resize}
+#tudong{position:absolute;left:0;top:26px;min-height:32px;padding:0 9px;font-size:13px;background:var(--o)}
+#p0,header,.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#p0 input{-webkit-user-select:text;user-select:text}
+.dauchart>div{min-width:0}.tk24{flex:none}
 .motai{margin-top:10px}
 .loaitt{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:6px 0 4px}
 .loaitt::-webkit-scrollbar{display:none}
@@ -154,8 +160,8 @@ details[open] summary{margin-bottom:12px}
         </div>
         <div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div>
         <div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
-        <canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas>
-        <p class="ghi" id="soi">Kéo ngang để xem nến cũ, chụm hoặc lăn chuột để phóng to.</p>
+        <div class="oche"><canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas><div id="trucgia" title="Kéo lên xuống để chỉnh độ cao, chạm hai lần để về tự động"></div><button id="tudong" type="button" hidden>Tự động</button></div>
+        <p class="ghi" id="soi">Kéo ngang để xem nến cũ, chụm để phóng to. Kéo cột giá lên xuống để chỉnh độ cao chart.</p>
         <p class="ghi" id="qk"></p>
       </section>
       <section id="p4" hidden>
@@ -431,7 +437,7 @@ $("mau").onclick = () => {
   let o=.0098, t0=Math.floor(Date.now()/M15)*M15-(dong.length-1)*M15;
   const n=dong.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)+3e-5,l:Math.min(o,d)-3e-5,c:d}; o=d; return k});
   n[15].h=.010929; n[24].l=.00975; n[26].h=.01067; n[27].h=.01077;
-  for(const q of n) for(const k of "ohlc") q[k]*=1e7;
+  for(const q of n) for(const k of "ohlc") q[k]=Math.round(q[k]*1e7);
   const s=timSetup(n,26,MAC_DINH);
   them({...s, coin:"BTCUSDT", mau:true, gia:105800, e200:83000, luc:Date.now(), nen:n});
 };
@@ -607,12 +613,19 @@ function ve(){
   if(cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)){cv.width = Math.round(W*d); cv.height = Math.round(H*d)}
   g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H);
   g.font = "12px system-ui,sans-serif"; g.textBaseline = "middle";
-  const [k, s] = trangThai(), PW = W-Math.ceil(g.measureText(so(n.at(-1).h)).width+22), DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
+  const le1 = Math.min(8,Math.max(...n.slice(-30).map(q=>(String(+q.c.toFixed(10)).match(/e-(\d+)$/)?.[1]|0) || (String(q.c).split(".")[1]||"").length)));
+  const sg = v => v.toLocaleString("vi-VN",{minimumFractionDigits:le1,maximumFractionDigits:le1});
+  g.font = "600 12px system-ui,sans-serif";
+  const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+20); g.font = "12px system-ui,sans-serif";
+  const [k, s] = trangThai(), PW = W-rong, DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
   const a = Math.max(0,Math.floor(tr)), z = Math.min(n.length-1,Math.ceil(C.phai)), X = i => (i-tr+.5)*b;
   let lo = Infinity, hi = 0;
   for(let i=a;i<=z;i++){lo=Math.min(lo,n[i].l); hi=Math.max(hi,n[i].h)}
   if(s && C.phai >= n.length-1){lo=Math.min(lo,s.tp); hi=Math.max(hi,s.sl)}
   const le = (hi-lo)*.07 || hi*.01; lo-=le; hi+=le*2.2;
+  C.goc = hi-lo;
+  if(C.tay){lo=C.tay.lo; hi=C.tay.hi}
+  Object.assign(C,{vung:{lo,hi},PW,PH}); $("trucgia").style.cssText=`width:${W-PW}px;height:${PH}px`; $("tudong").hidden=!C.tay;
   const Y = v => (hi-v)/(hi-lo)*PH;
   const tho = (hi-lo)/5, mu = 10**Math.floor(Math.log10(tho)), buoc = [1,2,2.5,5,10].map(x=>x*mu).find(x=>x>=tho);
   g.lineWidth = 1; g.textAlign = "left";
@@ -670,12 +683,12 @@ function ve(){
   chuthich(10,[20,50,200].map((k,j)=>[`EMA${k}: ${C.e[j][ii]==null?"-":so(+C.e[j][ii].toPrecision(5))}`,mau3[j]]));
   chuthich(PH+11,[6,12,24].map((k,j)=>[`RSI${k}: ${C.r[j][ii]==null?"-":so(+C.r[j][ii].toFixed(1))}`,mau3[j]]));
   chuthich(R2+11,[[`KL: ${gon(n[ii].v||0)}`,m("phu")]]);
-  const the=[{y:Y(gia),chu:so(gia),nen:m("muc"),mau:m("nen"),uu:0}];
+  const the=[{y:Y(gia),chu:sg(gia),nen:m("muc"),mau:m("nen"),uu:0}];
   if(s && k!=="chay" || s && C.phai>=n.length-1) the.push({y:Y(s.sl),chu:"SL",nen:m("giam"),mau:m("the")},{y:Y(s.vao),chu:"Entry",nen:m("canh"),mau:m("canh-nen")},{y:Y(s.tp),chu:"TP",nen:m("tang"),mau:m("the")});
   if(C.soi){
     const i=Math.max(a,Math.min(z,Math.round(C.soi.x/b+tr-.5))), q=n[i], yy=Math.min(PH,C.soi.y);
     g.strokeStyle=m("phu"); g.lineWidth=1; g.setLineDash([3,3]); g.beginPath(); g.moveTo(X(i),20); g.lineTo(X(i),DH); g.moveTo(0,yy); g.lineTo(PW,yy); g.stroke(); g.setLineDash([]);
-    the.push({y:yy,chu:so(+(hi-yy/PH*(hi-lo)).toPrecision(5)),nen:m("phu"),mau:m("nen")});
+    the.push({y:yy,chu:sg(hi-yy/PH*(hi-lo)),nen:m("phu"),mau:m("nen")});
     $("soi").textContent=`${gio(q.t)}  Mở ${so(q.o)}  Cao ${so(q.h)}  Thấp ${so(q.l)}  Đóng ${so(q.c)} (${pt((q.c/q.o-1)*100,2)})`;
   }
   const dat=[];                         // xếp nhãn để không đè nhau
@@ -688,12 +701,12 @@ function ve(){
   g.font="12px system-ui,sans-serif"; g.fillStyle=m("phu");
   for(const t of nhan) if(t.y>24 && t.y<PH-6 && !dat.some(y=>Math.abs(y-t.y)<16)) g.fillText(t.chu,PW+8,t.y);
 }
-function veCuoi(){C.so = Math.min(C.n.length, innerWidth<600?60:110); C.phai = C.n.length+Math.round(C.so*.06)}
+function veCuoi(){C.tay = null; cv.style.touchAction = ""; C.so = Math.min(C.n.length, innerWidth<600?60:110); C.phai = C.n.length+Math.round(C.so*.06)}
 async function moChart(sym, tf){
   sym = sym.trim().toUpperCase().replace(/[\s/.]/g,"").replace(/(USDT|USDC)P$/,"$1");
   if(!/(USDT|USDC)$/.test(sym)) sym += "USDT";
   const lan = ++C.lan;
-  clearTimeout(C.hen); $("csym").value = sym; veTF(tf);
+  clearTimeout(C.hen); $("csym").value = sym; rongTen(); veTF(tf);
   try{
     const n = await layNen(sym, 1000, 0, tf);
     if(lan !== C.lan) return;
@@ -735,12 +748,16 @@ function moMau(){                       // dữ liệu mẫu, không cần mạn
   let o=dich[0]; const t0=Math.floor(Date.now()/M15)*M15-(dich.length-1)*M15;
   const n=dich.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)*1.003,l:Math.min(o,d)*.997,c:d,v:2e8+3e10*Math.abs(d/o-1)}; o=d; return k}), L=n.length;
   n[L-12].h=.010929; n[L-3].l=.00975; n[L-1].h=.01067;
-  for(const q of n){for(const k of "ohlc") q[k]*=1e7; q.v/=1e6}
+  for(const q of n){for(const k of "ohlc") q[k]=Math.round(q[k]*1e7); q.v/=1e6}
   Object.assign(C,{sym:"BTCUSDT",tf:"15m",n,mau:true,daKeu:null,soi:null,t24:null}); $("csym").value="BTCUSDT"; veTF("15m"); veCuoi(); tinh(); nutMo();
 }
 function veTF(tf){$("tf").innerHTML = Object.entries(KTG).map(([k,t])=>`<button data-tf="${k}" aria-pressed="${k===tf}">${t}</button>`).join("")}
 $("tf").onclick = e => {const k=e.target.dataset.tf; if(k) moChart($("csym").value||C.sym, k)};
-const nutMo = () => {const doi = $("csym").value.trim().toUpperCase() !== C.sym || C.mau; $("momo").hidden = !doi; $("vc").hidden = doi};
+const rongTen = () => {
+  const o=$("csym"), g=document.createElement("canvas").getContext("2d"), f=getComputedStyle(o); g.font=`700 ${f.fontSize} ${f.fontFamily}`;
+  o.style.width = Math.min(230,Math.max(70,Math.ceil(g.measureText(o.value.toUpperCase()).width)+8))+"px";
+};
+const nutMo = () => {const doi = $("csym").value.trim().toUpperCase() !== C.sym || C.mau; $("momo").hidden = !doi; $("vc").hidden = doi || C.sym.length>9; rongTen()};
 $("csym").oninput = nutMo; $("csym").onfocus = e => e.target.select();
 $("fchart").onsubmit = e => {e.preventDefault(); $("csym").blur(); moChart($("csym").value, C.tf)};
 document.addEventListener("click", e => {
@@ -751,24 +768,49 @@ document.addEventListener("click", e => {
 /* kéo, phóng to */
 const tay = new Map(); let cu = null;
 const zoom = (x, he) => {
-  const PW=cv.clientWidth-70, moi=Math.max(20,Math.min(400,C.n.length,C.so*he)), neo=C.phai-C.so+x/PW*C.so;
+  const PW=C.PW, moi=Math.max(20,Math.min(400,C.n.length,C.so*he)), neo=C.phai-C.so+x/PW*C.so;
   C.phai=neo+(1-x/PW)*moi; C.so=moi; kep();
 };
 const kep = () => {C.phai=Math.max(Math.min(C.so,C.n.length),Math.min(C.n.length+C.so*.3,C.phai)); ve()};
 const cho2 = e => {const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}};
-cv.onpointerdown = e => {tay.set(e.pointerId,cho2(e)); try{cv.setPointerCapture(e.pointerId)}catch{} cu=null; if(tay.size===1){C.soi=cho2(e); ve()}};
+let bam = null;
+cv.onpointerdown = e => {bam = {...cho2(e), co:!!C.soi && e.pointerType!=="mouse"}; tay.set(e.pointerId,cho2(e)); try{cv.setPointerCapture(e.pointerId)}catch{} cu=null; if(tay.size===1){C.soi=cho2(e); ve()}};
 cv.onpointermove = e => {
   if(!C.n.length) return;
   const p=cho2(e), t=tay.get(e.pointerId);
   if(!t){C.soi=p; ve(); return}
   tay.set(e.pointerId,p);
-  if(tay.size===1){C.soi=p; C.phai-=(p.x-t.x)/(cv.clientWidth-70)*C.so; kep()}
+  if(tay.size===1){C.soi=p; C.phai-=(p.x-t.x)/C.PW*C.so; if(C.tay){const d=(p.y-t.y)/C.PH*(C.tay.hi-C.tay.lo); C.tay.lo+=d; C.tay.hi+=d} kep()}
   else if(tay.size===2){
     const [u,v]=[...tay.values()], kc=Math.max(20,Math.hypot(u.x-v.x,u.y-v.y));
     C.soi=null; if(cu) zoom((u.x+v.x)/2, cu/kc); cu=kc;
   }
 };
-cv.onpointerup = cv.onpointercancel = e => {tay.delete(e.pointerId); cu=null};
+cv.onpointerup = e => {
+  const p=cho2(e); tay.delete(e.pointerId); cu=null;
+  if(bam?.co && Math.hypot(p.x-bam.x,p.y-bam.y)<6){C.soi=null; ve()}      // chạm lần nữa để ẩn đường soi
+};
+cv.onpointercancel = e => {tay.delete(e.pointerId); cu=null; C.soi=null; ve()};
+cv.oncontextmenu = e => e.preventDefault();
+/* kéo cột giá: lên là kéo cao chart, xuống là ép thấp */
+const tg = $("trucgia"); let keo = null, chamCuoi = 0;
+const veTuDong = () => {C.tay=null; cv.style.touchAction=""; ve()};
+tg.onpointerdown = e => {
+  if(!C.n.length) return;
+  e.preventDefault();
+  if(e.timeStamp-chamCuoi < 320){chamCuoi=0; veTuDong(); return}
+  chamCuoi=e.timeStamp; keo={y:e.clientY,...C.vung}; try{tg.setPointerCapture(e.pointerId)}catch{}
+};
+tg.onpointermove = e => {
+  if(!keo) return;
+  const dy=e.clientY-keo.y; if(!C.tay && Math.abs(dy)<4) return;
+  chamCuoi=0;
+  const giua=(keo.lo+keo.hi)/2, nua=Math.max(C.goc*.05,Math.min(C.goc*10,(keo.hi-keo.lo)*Math.exp(dy/160)))/2;
+  C.tay={lo:giua-nua,hi:giua+nua}; C.soi=null; cv.style.touchAction="none"; ve();
+};
+tg.onpointerup = tg.onpointercancel = () => {keo=null};
+tg.oncontextmenu = e => e.preventDefault();
+$("tudong").onclick = veTuDong;
 cv.onpointerleave = e => {if(e.pointerType==="mouse"){C.soi=null; ve()}};
 cv.addEventListener("wheel", e => {if(!C.n.length) return; e.preventDefault(); zoom(cho2(e).x, e.deltaY>0?1.12:.89)}, {passive:false});
 new ResizeObserver(ve).observe(cv);
