@@ -832,7 +832,8 @@ $("ts").onchange = e => {
 };
 $("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh()};
 /* ---- Thị trường ---- */
-const LOAI = {thich:"Yêu thích", tang:"Tăng giá", giam:"Giảm giá", kl:"KL 24h", moi:"Mới", tradfi:"TradFi"};
+const PHO_BIEN = new Map("BTC ETH BNB SOL XRP DOGE ADA TRX HYPE LINK SUI AVAX TON XLM BCH HBAR LTC 1000SHIB DOT UNI 1000PEPE AAVE NEAR ZEC XMR TAO APT ARB OP ENA ONDO WLD ICP ETC ATOM FIL INJ POL TRUMP 1000BONK WIF".split(" ").map((k,i)=>[k+"USDT",i]));   // xếp theo độ quen thuộc, coin nào Binance không có thì tự ẩn
+const LOAI = {thich:"Yêu thích", pho:"Phổ biến", tang:"Tăng giá", giam:"Giảm giá", kl:"KL 24h", moi:"Mới", tradfi:"TradFi"};
 const T = {loai:"tang", so:20, ds:[], thich:new Set(kho.doc("cbs_thich2",["BTCUSDT"])), mau:false, hen:0, lan:0};
 function veTT(){
   if(!T.ds.some(x=>x.tradfi) && T.loai==="tradfi") T.loai = "tang";
@@ -841,8 +842,8 @@ function veTT(){
   const tim = $("timcoin").value.trim().toUpperCase();
   let d = T.ds;
   if(tim) d = d.filter(x=>x.s.includes(tim)).sort((a,b)=>b.s.startsWith(tim)-a.s.startsWith(tim) || b.q-a.q);
-  else d = d.filter(x => T.loai==="thich" ? T.thich.has(x.s) : T.loai==="tradfi" ? x.tradfi : !x.tradfi)
-    .sort({tang:(a,b)=>b.p-a.p, giam:(a,b)=>a.p-b.p, moi:(a,b)=>b.t-a.t}[T.loai] || ((a,b)=>b.q-a.q));
+  else d = d.filter(x => T.loai==="thich" ? T.thich.has(x.s) : T.loai==="pho" ? PHO_BIEN.has(x.s) : T.loai==="tradfi" ? x.tradfi : !x.tradfi)
+    .sort({pho:(a,b)=>PHO_BIEN.get(a.s)-PHO_BIEN.get(b.s), tang:(a,b)=>b.p-a.p, giam:(a,b)=>a.p-b.p, moi:(a,b)=>b.t-a.t}[T.loai] || ((a,b)=>b.q-a.q));
   $("xemthem").hidden = d.length <= T.so;
   $("dstt").innerHTML = d.slice(0,T.so).map(x=>{
     const co = T.thich.has(x.s), ngay = T.loai==="moi" && !tim && x.t;
