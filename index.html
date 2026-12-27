@@ -88,7 +88,8 @@ details[open] summary{margin-bottom:12px}
 .ss{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.ss th{font-weight:500;color:var(--phu);text-align:right;padding:5px 4px}.ss td{text-align:right;padding:8px 4px;border-top:1px solid var(--vien)}
 .ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td{font-weight:700}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
-.guibot{margin-top:16px;border-top:1px solid var(--vien);padding-top:16px}.guibot button{font-size:13px;padding:0 12px;margin-top:10px}
+.guibot{margin-top:16px;border-top:1px solid var(--vien);padding-top:16px}.guibot button{font-size:13px;padding:0 12px;margin-top:10px}.guibot h2{margin:0}#chuaghep input{margin-top:10px}#guilink{margin-top:10px}#chuaghep .chinh{width:100%;min-height:46px;font-size:15px}
+.duphong{margin:16px 0 6px}.duphong summary{font-weight:500;font-size:13px;color:var(--phu)}#ttdb.lech{color:var(--canh);font-weight:600}#ttdb.ok{color:var(--tang);font-weight:600}
 .nutgui{display:grid;place-items:center;min-height:46px;border-radius:8px;background:var(--nhan);color:var(--nhan-chu);font-weight:600;text-decoration:none}
 #ttbot.lech{color:var(--canh);font-weight:600}
 .hangtf{display:flex;align-items:stretch;border-bottom:1px solid var(--vien);position:relative}
@@ -255,8 +256,15 @@ details[open] summary{margin-bottom:12px}
     </main>
     <aside class="hop">
       <details id="caidat"><summary>Thông số</summary><div id="ts"></div>
-        <div class="guibot"><a id="guibot" class="nutgui" href="#">Gửi cho bot Telegram</a><p class="ghi" id="ttbot"></p>
-        <button id="chepbot" type="button">Chép nội dung để gửi tay</button> <button id="macdinh" type="button">Về mặc định</button></div></details>
+        <div class="guibot"><h2>Đồng bộ với bot Telegram</h2>
+          <p class="ghi" id="ttdb" role="status"></p>
+          <div id="chonban" hidden><button type="button" id="layve">Lấy thông số của bot</button> <button type="button" id="ghide">Dùng thông số trên web</button></div>
+          <div id="chuaghep"><button type="button" class="chinh" id="danma">Dán link Apps Script</button><input id="oma" inputmode="url" placeholder="Hoặc dán link vào đây" aria-label="Link Apps Script" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+          <a id="guilink" class="nutgui" href="#" hidden>Gửi link cho bot</a>
+          <button type="button" id="boghep" hidden>Bỏ ghép nối</button>
+          <details class="duphong"><summary>Gửi tay qua Telegram</summary><a id="guibot" class="nutgui" href="#">Gửi cho bot Telegram</a><p class="ghi" id="ttbot"></p>
+          <button id="chepbot" type="button">Chép nội dung để gửi tay</button></details>
+          <button id="macdinh" type="button">Đặt thông số về mặc định</button></div></details>
       <p class="ghi">Tool chỉ báo tín hiệu theo quy tắc ở phần Thông số, không đặt lệnh, không cần API key. Phải giữ trang mở thì mới cập nhật.</p>
     </aside>
   </div>
@@ -596,8 +604,81 @@ $("chepbot").onclick = async () => {
   try{await navigator.clipboard.writeText(noiDungBot()); ghiGui(); $("ttbot").textContent = `Đã chép. Mở @${TEN_BOT} trong Telegram, dán vào rồi gửi.`}
   catch{$("ttbot").textContent = noiDungBot()}
 };
+/* ---- Tự đồng bộ qua Apps Script của người dùng: web ghi vào ngăn "web", bot ghi thông số đang dùng vào ngăn "bot" ---- */
+const GN = {ma:kho.doc("cbs_ghep",""), hen:0, lan:0, cho:0, khac:null, nd:null, thieuBot:false};
+const MAU_LINK = /https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[\w.-]+\/)?s\/[\w-]{20,}\/exec/;
+const tachLenh = nd => Object.fromEntries(nd.split(/\s+/).slice(1).map(m => [m.slice(0,m.indexOf("=")), m.slice(m.indexOf("=")+1)]));
+function giong(a, b){
+  const x=tachLenh(a), y=tachLenh(b), ds=o=>(o.coin||"").split(",").filter(Boolean).sort().join();
+  return TS.every(([k])=>+x[k]===+y[k]) && x.nguon===y.nguon && ds(x)===ds(y);
+}
+function veDB(chu, kieu=""){
+  if(chu!==undefined){$("ttdb").textContent=chu; $("ttdb").className="ghi "+kieu}
+  $("chuaghep").hidden=!!GN.ma; $("boghep").hidden=!GN.ma; $("chonban").hidden=!GN.khac;
+  $("guilink").hidden=!GN.ma||!GN.thieuBot; if(GN.ma) $("guilink").href=`tg://resolve?domain=${TEN_BOT}&text=${encodeURIComponent("/ghepnoi "+GN.ma)}`;
+}
+async function khoChung(hop, nd){       // body dạng chữ thường để trình duyệt không phải hỏi trước (preflight)
+  const r=await fetch(`${GN.ma}?hop=${hop}`,{...(nd?{method:"POST",body:nd}:{}),signal:AbortSignal.timeout(30000)});
+  const kq=JSON.parse(await r.text()); if(!kq.ok) throw Error(kq.loi);
+  return kq.tin;
+}
+const thuBot = () => khoChung("bot");   // thông số bot đang dùng
+async function guiWeb(nd){kho.ghi("cbs_dongbo",{nd,luc:(await khoChung("web",nd)).luc})}
+async function dongBo(epGui){
+  clearTimeout(GN.hen);
+  if(!GN.ma){veDB("Chưa ghép nối. Dán link Apps Script vào đây, sau đó đổi thông số trên web là bot tự nhận."); return}
+  const lan=++GN.lan, nd=noiDungBot(), da=kho.doc("cbs_dongbo",null); GN.nd=nd;
+  try{
+    const bot=await thuBot(); if(lan!==GN.lan) return;
+    GN.thieuBot=!bot;
+    if(bot && giong(bot.nd,nd)){
+      GN.khac=null; GN.cho=0; kho.ghi("cbs_dongbo",{nd,luc:bot.luc});
+      veDB(`Đã đồng bộ, bot đang dùng đúng thông số này (${gio(bot.luc)}).`,"ok"); return;
+    }
+    const chuaGui = da && !giong(da.nd,nd), gui1 = da && giong(da.nd,nd);
+    if(!epGui && bot && (!da || gui1 && bot.luc>da.luc)){
+      GN.khac=bot; veDB("Bot đang dùng thông số khác với web. Bạn muốn giữ bản nào?","lech"); return;
+    }
+    if(epGui || chuaGui || !da){
+      GN.khac=null; GN.cho=0; veDB("Đang gửi cho bot"); await guiWeb(nd); if(lan!==GN.lan) return;
+    }
+    GN.cho++;
+    if(!bot){veDB("Web đã nối xong. Còn bot trên laptop: bấm nút dưới, Telegram mở ra thì bấm Gửi.","lech"); GN.hen=setTimeout(()=>dongBo(),8000); return}
+    veDB(GN.cho>8 ? "Đã gửi, bot chưa nhận. Có thể laptop đang tắt, bot sẽ nhận khi chạy lại." : "Đã gửi, chờ bot nhận", GN.cho>8?"lech":"");
+    GN.hen=setTimeout(()=>dongBo(), GN.cho>8?60000:6000);
+  }catch{
+    if(lan!==GN.lan) return;
+    veDB("Chưa kết nối được, đang thử lại. Kiểm tra mạng, và script phải chọn Who has access: Anyone.","lech"); GN.hen=setTimeout(()=>dongBo(), 30000);
+  }
+}
+function ghepNoi(chu){
+  const link=(chu||"").match(MAU_LINK)?.[0];
+  if(!link){veDB("Link chưa đúng. Link có dạng https://script.google.com/macros/s/.../exec","lech"); return}
+  GN.ma=link; GN.khac=null; GN.cho=0; GN.thieuBot=false; kho.ghi("cbs_ghep",link); kho.ghi("cbs_dongbo",null); $("oma").value="";
+  veDB("Đang kiểm tra link"); dongBo();
+}
+$("danma").onclick = async () => {try{ghepNoi(await navigator.clipboard.readText())}catch{$("oma").focus(); veDB("Trình duyệt chưa cho đọc bộ nhớ tạm. Dán link vào ô bên dưới giúp mình.","lech")}};
+$("oma").onchange = e => {if(e.target.value.trim()) ghepNoi(e.target.value)};
+$("oma").oninput = e => {if(MAU_LINK.test(e.target.value)) ghepNoi(e.target.value)};
+$("boghep").onclick = () => {clearTimeout(GN.hen); GN.lan++; GN.ma=""; GN.khac=null; GN.thieuBot=false; kho.ghi("cbs_ghep",""); kho.ghi("cbs_dongbo",null); dongBo()};
+$("ghide").onclick = () => dongBo(true);
+$("layve").onclick = () => {
+  const o=tachLenh(GN.khac.nd), moi={...c};
+  for(const [k,,a,b] of TS){
+    const v=+o[k]; if(o[k]===undefined || !Number.isFinite(v) || a!=="bool" && (v<a || v>b)){veDB("Thông số của bot không đọc được.","lech"); return}
+    moi[k] = a==="bool" ? !!v : v;
+  }
+  moi.thich = o.nguon==="thich"; c=moi;
+  if(c.thich){T.thich=new Set((o.coin||"").split(",").filter(Boolean).map(x=>x+"USDT")); kho.ghi("cbs_thich2",[...T.thich])}
+  kho.ghi("cbs_dongbo",{nd:noiDungBot(),luc:GN.khac.luc}); GN.khac=null;
+  kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh(); dongBo();
+};
+document.addEventListener("visibilitychange", () => {if(!document.hidden && GN.ma) dongBo()});
 function veNguon(){
   veBot();
+  if(GN.ma && GN.nd!==null && !giong(GN.nd,noiDungBot())){          // vừa đổi: chờ ngưng tay 2,5 giây rồi gửi
+    GN.lan++; clearTimeout(GN.hen); GN.cho=0; veDB("Vừa đổi, sắp gửi cho bot"); GN.hen=setTimeout(()=>dongBo(), 2500);
+  }
   $("nguon").innerHTML = [[false,`Top ${c.soCoin} khối lượng`],[true,`Yêu thích (${T.thich.size})`]].map(([v,t])=>`<button type="button" data-nguon="${v}" aria-pressed="${v===!!c.thich}">${t}</button>`).join("");
 }
 $("nguon").onclick = e => {
@@ -1214,7 +1295,7 @@ if(c.coin){                              // chuyển danh sách gõ tay của b�
   c.thich = true; kho.ghi("cbs_thich2",[...T.thich]);
 }
 delete c.coin; kho.ghi("cbs_ts",c);
-veNguon(); veKieu(); veNen(); veTS(); veTinHieu();
+veNguon(); veKieu(); veNen(); veTS(); veTinHieu(); dongBo();
 const tuLink = (new URLSearchParams(location.search).get("coin")||"").toUpperCase();
 if(/^[\p{L}\p{N}]{1,25}USDT$/u.test(tuLink)){C.sym=tuLink; C.tf="15m"; history.replaceState(null,"",location.pathname)}
 moChart(C.sym, C.tf);
