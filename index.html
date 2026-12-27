@@ -172,6 +172,8 @@ details[open] summary{margin-bottom:12px}
 @media(max-width:600px){#hopcoin,#hopkhung,#hopcai{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}.khungtg #themtf{flex:1.7}}
 .motai{margin-top:10px}
 .chamchart{display:block;width:100%;padding:0;border:0;background:none;text-align:right;font-weight:500;font-size:13px;color:var(--phu);min-height:0}
+.doi2{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--o);border-radius:9px;padding:3px;margin:4px 0 12px;max-width:420px}.doi2 button{-webkit-tap-highlight-color:transparent;border:0;background:none;min-height:36px;padding:0;border-radius:7px;color:var(--phu);font-size:14px;font-weight:600}.doi2 button[aria-pressed=true]{background:var(--nen);color:var(--muc)}
+#ttkeo{margin:0 0 10px}.hai{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hai .mobn{margin-top:0;width:100%;min-height:40px;font-family:inherit;background:none}.keo .muc{margin:9px 0 11px}.nhantt.som{background:#fff1d6;color:#7a4b00}.dau>.nhantt.som{color:#7a4b00}.dau>.nhantt.huy,.dau>.nhantt.lo,.dau>.nhantt.het{color:var(--phu)}
 .the.xong .muc,.the.xong svg,.the.xong .ic{opacity:.5}
 .nhantt{font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--o);color:var(--muc);white-space:nowrap}
 .nhantt.gan{background:var(--giam);color:var(--the)}.nhantt.TP{color:var(--tang)}.nhantt.SL{color:var(--giam)}
@@ -275,10 +277,12 @@ details[open] summary{margin-bottom:12px}
         <button id="xemthem" hidden>Xem thêm</button>
       </section>
       <section id="p1" hidden>
-        <div class="loaitt" id="nguon" role="group" aria-label="Nguồn coin để quét"></div>
+        <div class="doi2" id="cheqet" role="group" aria-label="Nguồn tín hiệu"><button type="button" data-p1="bot">Bot báo</button><button type="button" data-p1="quet">Tự quét</button></div>
+        <div id="khubot"><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
+        <div id="khuquet"><div class="loaitt" id="nguon" role="group" aria-label="Nguồn coin để quét"></div>
         <div class="hangkieu"><span id="demth"></span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div id="tinhieu" class="ds"></div>
-        <p><button id="xoa" hidden>Xóa danh sách</button></p>
+        <p><button id="xoa" hidden>Xóa danh sách</button></p></div>
       </section>
       <section id="p2" hidden>
         <div class="hqdau"><button class="nutcoin" id="choncoin" type="button" aria-haspopup="dialog"><span id="icqk"></span><span id="tenqk"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z" fill="currentColor"/></svg></button>
@@ -838,11 +842,52 @@ $("nen").onclick = () => {
 function moTab(k){
   for(const j of [0,1,2,3,4]){if(j!==3) $("p"+j).hidden = j!==k; $("tab"+j).setAttribute("aria-selected", j===k)}
   document.body.classList.toggle("ts", k===3); if(k===3) $("caidat").open = true;
-  $("mau").hidden = k===2||k===3; $("chay").hidden = k!==1; document.body.classList.toggle("quet", k===1);
+  const tay = k===1 && !xemBot(); $("mau").hidden = k===2||k===3||k===1&&!tay; $("chay").hidden = !tay; document.body.classList.toggle("quet", tay);
+  if(k===1) veKeo(); taiKeo();
   if(k===0) ve();
   if(k===2){Q.sym ??= C.sym; if(Q.xong!==Q.sym+Q.ngay) xemQK(); else veChonQK()}
   clearTimeout(T.hen); if(k===4) moTT();
 }
+/* ---- Kèo bot đã nhắn, bot đưa lên qua Apps Script ---- */
+const KEO = {ds:null, luc:0, loi:"", gia:new Map(), hen:0, lan:0, xem:kho.doc("cbs_p1",null)};
+const TTKEO = {som:"Sắp có kèo", keo:"Đang chạy", TP:"Chạm TP", SL:"Chạm SL", huy:"Không tới Entry", lo:"Chạy quá nhanh", het:"Hết theo dõi"};
+const xemBot = () => (KEO.xem ?? (GN.ma?"bot":"quet"))==="bot";
+function docKeo(nd){                      // chỉ nhận đúng dạng, dòng lạ thì bỏ
+  return nd.replace(/^\/keo /,"").split(";").map(d=>{
+    const [c0,tt,b,v,sl,t,d0,x,n]=d.split(","), o={c:c0,tt,b:b*1e3,v:+v,s:+sl,t:+t,d:+d0,x:x*1e3,n};
+    return /^[\p{L}\p{N}]{1,25}USDT$/u.test(c0) && TTKEO[tt] && [o.b,o.v,o.s,o.t,o.d].every(z=>z>0) ? o : null}).filter(Boolean);
+}
+function theKeo(o){
+  const mo=o.tt==="som"||o.tt==="keo", g=KEO.gia.get(o.c), lai=o.tt==="TP"?(1-o.t/o.v)*100:o.tt==="SL"?(1-o.s/o.v)*100:null;
+  return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${o.tt==="keo"?"gan":o.tt}">${TTKEO[o.tt]}${lai===null?"":" "+pt(lai)}</span></div>
+  <p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`báo ${baoLau(o.b)}`:`Báo ${gio(o.b)}${o.x?`, xong ${gio(o.x)}`:""}`}</span></p>
+  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>
+  <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}" data-luc="${Math.floor(o.b/M15)*M15}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
+}
+function veKeo(){
+  const bot=xemBot(); $("khubot").hidden=!bot; $("khuquet").hidden=bot;
+  document.querySelectorAll("[data-p1]").forEach(o=>o.setAttribute("aria-pressed",(o.dataset.p1==="bot")===bot));
+  if(!bot) return;
+  const ds=KEO.ds||[], n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
+  $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất: ${n("keo")} đang chạy, ${n("TP")} chạm TP, ${n("SL")} chạm SL` : "");
+  $("dskeo").innerHTML = ds.length ? [...ds].sort((a,b)=>mo(b)-mo(a)||b.b-a.b).map(theKeo).join("") :
+    `<div class="trong">${!GN.ma ? "Web chưa ghép nối với bot.<br>Vào Thông số, dán link Apps Script để thấy kèo bot báo." : KEO.loi ? "Chưa tải được kèo." : KEO.ds===null ? "Đang tải" : "Chưa có kèo nào.<br>Bot nhắn kèo qua Telegram là hiện ở đây."}</div>`;
+}
+async function taiKeo(){
+  clearTimeout(KEO.hen); const lan=++KEO.lan;
+  if($("p1").hidden || !xemBot()) return;
+  veKeo(); if(!GN.ma || document.hidden) return;
+  try{
+    const tin=await khoChung("keo"); if(lan!==KEO.lan) return;
+    KEO.ds = tin ? docKeo(tin.nd) : []; KEO.loi="";
+    const can=new Set(KEO.ds.filter(o=>o.tt==="som"||o.tt==="keo").map(o=>o.c));
+    if(can.size) try{for(const x of await goi("ticker/price")) if(can.has(x.symbol)) KEO.gia.set(x.symbol,+x.price)}catch{}
+    if(lan!==KEO.lan) return;
+  }catch{if(lan!==KEO.lan) return; KEO.loi="Chưa kết nối được với bot, đang thử lại."}
+  veKeo(); KEO.hen=setTimeout(taiKeo,20000);
+}
+$("cheqet").onclick = e => {const k=e.target.dataset.p1; if(k){KEO.xem=k; kho.ghi("cbs_p1",k); moTab(1)}};
+document.addEventListener("visibilitychange", () => {if(!document.hidden) taiKeo()});
 /* ---- Cài ra màn hình chính ---- */
 let hoiCai = null;                        // Chrome, Edge, Android: hộp cài có sẵn của trình duyệt
 function veCai(){
