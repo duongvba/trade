@@ -106,7 +106,8 @@ details[open] summary{margin-bottom:12px}
 .chicomay{display:none}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
 .oche,.ohop{position:relative}
-.chonts select{min-width:0;max-width:190px;min-height:38px;padding:0 8px;border:1px solid var(--vien);border-radius:8px;background:var(--o);color:var(--muc);font:inherit;font-size:14px}
+label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:42px;padding:0 10px;border:1px solid var(--vien);border-radius:8px;background:var(--o);color:var(--muc);font:inherit;font-size:16px}
+.tienlenh{margin:8px 0 0!important}.tienlenh.duoi{margin:-3px 0 11px!important}.tienlenh b{color:var(--muc);font-weight:600}
 .ss{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.ss th{font-weight:500;color:var(--phu);text-align:right;padding:5px 4px}.ss td{text-align:right;padding:8px 4px;border-top:1px solid var(--vien)}
 .ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td{font-weight:700}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
@@ -321,7 +322,7 @@ details[open] summary{margin-bottom:12px}
 "use strict";
 /*LOI-BAT-DAU*/
 const M15 = 900000;
-const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5,xh:2};
+const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5,xh:2,lo:5.5};
 // Các cặp đỉnh cũ - đáy đủ sâu, nhìn từ nến i. Chỉ lấy từ nến trước i.
 function capDinhDay(n, i, c){
   const dau = Math.max(c.trai, i - c.timDinh), ra = [];
@@ -463,7 +464,8 @@ function rsiDay(a, k){                 // RSI theo cách làm mượt Wilder
 const $ = id => document.getElementById(id);
 const API = "https://fapi.binance.com/fapi/v1/";
 const TS = [
-  ["xh","Xu hướng coin (khung 15p)","chon",["Tất cả","Bỏ coin đang tăng","Chỉ coin đang giảm"]],
+  ["xh","Xu hướng coin (15p)","chon",["Tất cả","Bỏ coin đang tăng","Chỉ coin đang giảm"]],
+  ["lo","Lỗ tối đa mỗi kèo (U), 0 = tắt",0,100000],
   ["soCoin","Số coin quét tối đa",1,300],["kl","Khối lượng 24h tối thiểu (triệu USDT)",0,100000],
   ["tang","Tăng 24h tối thiểu (%)",-100,1000],["giam","Cú giảm tối thiểu (%)",0.5,90],
   ["hoiNen","Hồi trong tối đa (nến M15)",1,50],["vao","Vào khi hồi được (% cú giảm)",10,99],
@@ -558,6 +560,11 @@ function ttThe(s){                      // [mã, chữ hiển thị, thứ tự 
 const MO_APP = matchMedia("(pointer:coarse)").matches;      // điện thoại: tên miền app. mới mở được app Binance
 const linkBN = k => LA_APP && LA_IOS ? `bnc://app.binance.com/trade/trade?at=futures&symbol=${k}` : MO_APP ? `https://app.binance.com/vi/futures/${k}?_dp=${encodeURIComponent(btoa("/trade/trade?at=futures&symbol="+k))}` : `https://www.binance.com/vi/futures/${k}`;   // _dp: đường dẫn trong app, đã thử đúng coin trên iPhone
 const nutBN = (sym,chu) => `<a class="mobn" data-bn="${esc(sym)}" href="${linkBN(encodeURIComponent(sym))}"${LA_APP&&LA_IOS?"":' target="_blank" rel="noopener"'} aria-label="Mở ${esc(sym)} trên Binance">${chu}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h6v6M10 2L2 10"/></svg></a>`;
+// Giá trị lệnh (vốn x đòn bẩy) để chạm SL thì lỗ đúng mức đã đặt, tính cả phí vào ra
+function tienLenh(vao, sl, tp){
+  const p=c.phi/100, von=Math.floor(c.lo/(sl/vao-1+p)), u=v=>v.toLocaleString("vi-VN",{maximumFractionDigits:v<100?1:0})+"U";
+  return c.lo>0 && von>0 ? `<p class="ghi tienlenh">Giá trị lệnh <b>${u(von)}</b>: chạm SL lỗ ${u(von*(sl/vao-1+p))}, chạm TP lời ${u(von*(1-tp/vao-p))}</p>` : "";
+}
 function the(s){
   const cu = s.kq!==undefined;          // thẻ trong tab Quá khứ
   const [ma, chu] = cu ? [s.kq, s.kq?"Chạm "+s.kq:"Chưa xong"] : ttThe(s), g = s.giaNay ?? s.gia;
@@ -568,6 +575,7 @@ function the(s){
   <div><small>SL</small><strong class="do">${mg(s.sl)}</strong><em>${pt((s.sl/s.vao-1)*100)}</em></div>
   <div><small>TP</small><strong class="xanh">${mg(s.tp)}</strong><em>${pt((s.tp/s.vao-1)*100)}</em></div>
   <div><small>Lời/lỗ</small><strong>${so(Math.round(s.rr*100)/100)}:1</strong></div></div>
+  ${cu||s.tt?"":tienLenh(s.vao,s.sl,s.tp)}
   ${s.mau?bieuDo(s.nen,s):`<button type="button" class="chamchart" data-mo="${esc(s.coin)}"${cu?` data-luc="${s.tBao}"`:""} aria-label="Mở chart ${esc(s.coin)}">${bieuDo(s.nen,s)}Mở chart ›</button>`}
   ${cu||s.mau?"":nutBN(s.coin,"Mở trên Binance")}
   <p class="ghi">${xh}Đỉnh cũ ${so(s.dinh)} lúc ${gio(s.tDinh)}, giảm ${pt(s.giam).slice(1)}, hồi trong ${s.hoi} nến.${s.tang24==null?"":` 24h: ${pt(s.tang24)}.`}</p></article>`;
@@ -884,7 +892,7 @@ function theKeo(o){
   const mo=o.tt==="som"||o.tt==="keo", g=KEO.gia.get(o.c), lai=o.tt==="TP"?(1-o.t/o.v)*100:o.tt==="SL"?(1-o.s/o.v)*100:null;
   return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${o.tt==="keo"?"gan":o.tt}">${TTKEO[o.tt]}${lai===null?"":" "+pt(lai)}</span></div>
   <p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`báo ${baoLau(o.b)}`:`Báo ${gio(o.b)}${o.x?`, xong ${gio(o.x)}`:""}`}</span></p>
-  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>
+  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>${mo?tienLenh(o.v,o.s,o.t).replace("tienlenh","tienlenh duoi"):""}
   <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}" data-luc="${Math.floor(o.b/M15)*M15}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
 }
 function veKeo(){
@@ -1079,7 +1087,7 @@ function veDeXuat(){
   $("dx").innerHTML = `<div class="dau"><span class="tt" style="color:var(--${k==="vao"?"giam":"muc"})">${tt}</span></div>
   <p class="ghi" style="margin-top:2px">${C.mau?"Dữ liệu mẫu. ":""}${mota} ${xh}</p>` + (s ? `<div class="muc">
   <div><small>Entry</small><strong>${mg(s.vao)}</strong></div><div><small>SL</small><strong class="do">${mg(s.sl)}</strong><em>${pt((s.sl/s.vao-1)*100)}</em></div>
-  <div><small>TP</small><strong class="xanh">${mg(s.tp)}</strong><em>${pt((s.tp/s.vao-1)*100)}</em></div><div><small>Lời/lỗ</small><strong>${so(Math.round(s.rr*100)/100)}:1</strong></div></div>` : "");
+  <div><small>TP</small><strong class="xanh">${mg(s.tp)}</strong><em>${pt((s.tp/s.vao-1)*100)}</em></div><div><small>Lời/lỗ</small><strong>${so(Math.round(s.rr*100)/100)}:1</strong></div></div>${k==="chay"?"":tienLenh(s.vao,s.sl,s.tp)}` : "");
   veHQ();
   const khoa = k==="vao" ? s.tDinh+"_"+s.tDay : null;
   if(khoa && C.daKeu!==null && khoa!==C.daKeu){keu(); if(document.hidden) document.title = `(${++chuaXem}) Tín hiệu short`}
