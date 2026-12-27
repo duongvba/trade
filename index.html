@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Canh short">
-<title>Canh short đỉnh cũ</title>
+<meta name="apple-mobile-web-app-title" content="Bot chỉ báo">
+<title>Bot chỉ báo</title>
 <meta name="theme-color" content="#ffffff">
 <script>try{const k=localStorage.getItem("cbs_nen"); if(k==="sang"||k==="toi") document.documentElement.dataset.nen=k}catch{}</script>
 <style>
@@ -62,8 +62,6 @@ label.dai{grid-template-columns:1fr}
 input{width:100%;min-height:42px;padding:0 10px;border:1px solid var(--vien);border-radius:7px;background:var(--o);font-size:16px}
 summary{font-weight:700;cursor:pointer;min-height:28px}
 details[open] summary{margin-bottom:12px}
-.tim{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
-.tim label{display:block;margin:0;width:150px}
 .tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .tk small{color:var(--phu);display:block}.tk strong{font-size:22px}
 .dauchart{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
@@ -123,6 +121,18 @@ details[open] summary{margin-bottom:12px}
 #p0,header,.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #p0 input{-webkit-user-select:text;user-select:text}
 .dauchart>div{min-width:0}.tk24{flex:none}
+#choncoin{display:flex;align-items:center;gap:9px;border:0;background:none;padding:0;font-size:20px;font-weight:700}
+#choncoin svg{width:14px;height:14px;color:var(--phu)}
+#hopcoin{border:0;padding:0;width:min(460px,100vw);max-width:100vw;height:min(640px,86dvh);max-height:86dvh;border-radius:14px;background:var(--nen);color:var(--muc)}
+#hopcoin::backdrop{background:rgb(0 0 0/.45)}
+#hopcoin[open]{display:flex;flex-direction:column}
+.dauhop{padding:14px 16px 8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.dauhop b{font-size:16px}
+.dauhop button{border:0;background:none;padding:0 6px;font-size:14px;color:var(--phu)}.dauhop input{grid-column:1/3}
+#dschon{overflow-y:auto;flex:1;padding:0 16px 20px;overscroll-behavior:contain}
+.dongchon{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:12px;align-items:center;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--vien);background:none;padding:9px 0;text-align:left;font-weight:500;font-size:14px}
+.dongchon b{font-size:14.5px}.dongchon span:last-child{text-align:right}.dongchon[aria-current=true] b::after{content:" ✓"}
+@media(max-width:600px){#hopcoin{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}}
+.motai{margin-top:10px}
 .chamchart{display:block;width:100%;padding:0;border:0;background:none;text-align:right;font-weight:500;font-size:13px;color:var(--phu);min-height:0}
 .the.xong .muc,.the.xong svg,.the.xong .ic{opacity:.5}
 .nhantt{font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--o);color:var(--muc);white-space:nowrap}
@@ -180,7 +190,7 @@ details[open] summary{margin-bottom:12px}
   .cottt{font-size:11.5px}.motchart{min-height:56px}.motchart b,.motchart .g{font-size:14px}.motchart small{font-size:11.5px}
   .pct{font-size:13px;padding:7px 0}.dongtt{grid-template-columns:32px minmax(0,1fr) auto 76px}.ic{width:28px;height:28px}
   .the .muc{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.the .muc strong{font-size:12.5px}
-  .dau b{font-size:15.5px}.dau>span{font-size:12px}label,.tim label{font-size:13px}.tab button{font-size:11px;min-height:48px}.tab svg{width:22px;height:22px}
+  #choncoin{font-size:16.5px}#ngayqk{gap:13px}.dau b{font-size:15.5px}.dau>span{font-size:12px}label{font-size:13px}.tab button{font-size:11px;min-height:48px}.tab svg{width:22px;height:22px}
 }
 [hidden]{display:none!important}
 </style>
@@ -188,7 +198,7 @@ details[open] summary{margin-bottom:12px}
 <body>
 <div class="khung">
   <header>
-    <div><h1>Canh short đỉnh cũ</h1><div id="trangthai" role="status">Chưa quét nhiều coin</div></div>
+    <div><h1>Bot chỉ báo</h1><div id="trangthai" role="status">Chưa quét nhiều coin</div></div>
     <div class="nut">
       <button id="nen" type="button"></button>
       <button id="mau">Xem mẫu</button>
@@ -232,13 +242,10 @@ details[open] summary{margin-bottom:12px}
         <p><button id="xoa" hidden>Xóa danh sách</button></p>
       </section>
       <section id="p2" hidden>
-        <form class="tim" id="form">
-          <label class="dai">Coin<input id="coin" value="BTCUSDT" autocapitalize="characters" autocomplete="off" required></label>
-          <label class="dai">Số ngày<input id="ngay" type="number" min="3" max="180" value="30" required></label>
-          <button class="chinh" id="nutxem">Xem lại</button>
-        </form>
+        <div class="hqdau"><button id="choncoin" type="button" aria-haspopup="dialog"><span id="icqk"></span><span id="tenqk"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z" fill="currentColor"/></svg></button>
+          <div class="loaitt" id="ngayqk" role="group" aria-label="Số ngày"></div></div>
         <div class="hangkieu"><span>Chart từng tín hiệu</span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
-        <div id="quakhu"><div class="trong">Nhập coin để xem các tín hiệu cũ chạm TP hay SL.</div></div>
+        <div id="quakhu"></div>
       </section>
     </main>
     <aside class="hop">
@@ -248,6 +255,7 @@ details[open] summary{margin-bottom:12px}
     </aside>
   </div>
 </div>
+<dialog id="hopcoin" aria-label="Chọn coin"><div class="dauhop"><b>Chọn coin</b><button type="button" id="donghop" autofocus>Đóng</button><input id="timchon" type="search" placeholder="Tìm coin" aria-label="Tìm coin" autocapitalize="characters" autocomplete="off"></div><div id="dschon"></div></dialog>
 <script>
 "use strict";
 /*LOI-BAT-DAU*/
@@ -531,7 +539,7 @@ $("chay").onclick = async () => {
   await dangQuet;                       // chờ lượt quét cũ kết thúc hẳn
   if(dangChay) dangQuet = quet();
 };
-document.addEventListener("visibilitychange", () => {if(!document.hidden){chuaXem=0; document.title="Canh short đỉnh cũ"}});
+document.addEventListener("visibilitychange", () => {if(!document.hidden){chuaXem=0; document.title="Bot chỉ báo"}});
 setInterval(() => {if(!$("p1").hidden && !document.hidden) veTinHieu()}, 60000);   // cập nhật "x phút trước"
 $("xoa").onclick = () => {tinHieu=[]; kho.ghi("cbs_th",[]); veTinHieu()};
 
@@ -551,13 +559,21 @@ $("mau").onclick = () => {
 
 /* ---- Xem lại quá khứ ---- */
 let veQK = () => {};
-$("form").onsubmit = async e => {
-  e.preventDefault();
-  const sym=$("coin").value.trim().toUpperCase(), ngay=+$("ngay").value, nut=$("nutxem");
-  nut.disabled=true; nut.textContent="Đang tải"; baoLoi("");
+const Q = {sym:null, ngay:30, lan:0, xong:"", ...kho.doc("cbs_qk",{})};
+function veChonQK(){
+  $("icqk").innerHTML = icon(Q.sym); $("tenqk").textContent = Q.sym;
+  $("ngayqk").innerHTML = [7,30,90,180].map(d=>`<button type="button" data-ngay="${d}" aria-pressed="${d===Q.ngay}">${d} ngày</button>`).join("");
+}
+async function xemQK(){                 // tự chạy khi đổi coin hoặc số ngày
+  const lan = ++Q.lan, sym = Q.sym, ngay = Q.ngay;
+  veChonQK(); baoLoi(""); veQK = () => {}; Q.xong = "";
+  $("quakhu").innerHTML = `<div class="trong">Đang tải ${ngay} ngày của ${esc(sym)}</div>`;
   try{
     let n=[], st=Date.now()-ngay*86400000;
-    for(;;){const lo=await layNen(sym,1500,st); n=n.concat(lo); if(lo.length<1500) break; st=lo.at(-1).t+M15; await cho(300)}
+    for(;;){
+      const lo=await layNen(sym,1500,st); if(lan!==Q.lan) return;
+      n=n.concat(lo); if(lo.length<1500) break; st=lo.at(-1).t+M15; await cho(250);
+    }
     const ds=thongKe(n,c), xong=ds.filter(s=>s.kq), thang=xong.filter(s=>s.kq==="TP").length, R=xong.reduce((a,s)=>a+s.R,0);
     veQK = () => {$("quakhu").innerHTML = !ds.length ? `<div class="trong">${esc(sym)} không có tín hiệu nào trong ${ngay} ngày. Thử giảm mức "Cú giảm tối thiểu".</div>` :
       `<div class="hop" style="margin-bottom:14px"><h2>${esc(sym)}, ${ngay} ngày qua</h2><div class="tk">
@@ -568,9 +584,33 @@ $("form").onsubmit = async e => {
       <div class="ds">${[...ds].reverse().slice(0,60).map(s=>{
         const p=n.findIndex(x=>x.t===s.tDinh);
         return the({...s,coin:sym,nen:n.slice(Math.max(0,p-20),Math.min(s.j+4,s.i+70))})}).join("")}</div>`};
-    veQK();
-  }catch(err){baoLoi(err.message)}
-  nut.disabled=false; nut.textContent="Xem lại";
+    veQK(); Q.xong = sym+ngay;
+    kho.ghi("cbs_qk",{sym,ngay});
+  }catch(e){
+    if(lan!==Q.lan) return;
+    baoLoi(e.message); $("quakhu").innerHTML = '<div class="trong">Chưa tải được dữ liệu.<br><button type="button" class="motai" id="thulai">Thử lại</button></div>';
+  }
+}
+$("quakhu").onclick = e => {if(e.target.id==="thulai") xemQK()};
+$("ngayqk").onclick = e => {const d=+e.target.dataset.ngay; if(d && d!==Q.ngay){Q.ngay=d; xemQK()}};
+
+/* ---- Hộp chọn coin ---- */
+function veChon(){
+  const tim=$("timchon").value.trim().toUpperCase();
+  const nguon = T.ds.length ? T.ds : [...T.thich].map(s=>({s}));
+  const d = nguon.filter(x=>!tim||x.s.includes(tim)).sort((a,b)=> tim ? b.s.startsWith(tim)-a.s.startsWith(tim) || b.q-a.q : T.thich.has(b.s)-T.thich.has(a.s) || b.q-a.q).slice(0,80);
+  $("dschon").innerHTML = d.map(x=>`<button type="button" class="dongchon" data-chon="${esc(x.s)}" aria-current="${x.s===Q.sym}"><span class="ten">${icon(x.s)}<span><b>${esc(x.s)}</b></span></span><span>${x.g?so(x.g):""}</span><span class="${x.p<0?"do":"xanh"}">${x.p==null?"":pt(x.p,2)}</span></button>`).join("") || '<div class="trong">Không tìm thấy coin này trên Futures.</div>';
+}
+$("choncoin").onclick = async () => {
+  $("timchon").value=""; $("hopcoin").showModal(); veChon(); $("dschon").scrollTop=0;
+  try{const d=await layTT(); if(!T.mau) T.ds=d; if($("hopcoin").open) veChon()}catch{}
+};
+$("timchon").oninput = () => {veChon(); $("dschon").scrollTop=0};
+$("donghop").onclick = () => $("hopcoin").close();
+$("hopcoin").onclick = e => {
+  if(e.target===$("hopcoin")){$("hopcoin").close(); return}      // chạm ra ngoài để đóng
+  const k=e.target.closest("[data-chon]")?.dataset.chon; if(!k) return;
+  $("hopcoin").close(); Q.sym=k; xemQK();
 };
 
 /* ---- Nền sáng, tối ---- */
@@ -594,6 +634,7 @@ function moTab(k){
   document.body.classList.toggle("ts", k===3); if(k===3) $("caidat").open = true;
   $("mau").hidden = k===2||k===3; $("chay").hidden = k!==1; document.body.classList.toggle("quet", k===1);
   if(k===0) ve();
+  if(k===2){Q.sym ??= C.sym; if(Q.xong!==Q.sym+Q.ngay) xemQK(); else veChonQK()}
   clearTimeout(T.hen); if(k===4) moTT();
 }
 for(const k of [0,1,2,3,4]) $("tab"+k).onclick = () => moTab(k);
@@ -632,13 +673,16 @@ function veTT(){
     <span class="g">${so(x.g)}</span><span class="pct ${x.p<0?"am":x.p>0?"":"khong"}">${pt(x.p,2)}</span></button></div>`}).join("") ||
     `<div class="trong">${tim ? "Không tìm thấy coin này trên Futures." : T.loai==="thich" ? "Chưa có coin yêu thích. Bấm ngôi sao cạnh tên coin để thêm." : "Chưa có dữ liệu."}</div>`;
 }
+async function layTT(){
+  await layHopDong();
+  return (await goi("ticker/24hr")).filter(x=>hopDong.has(x.symbol)).map(x=>{const h=hopDong.get(x.symbol); return {s:x.symbol, g:+x.lastPrice, p:+x.priceChangePercent, q:+x.quoteVolume, t:h.onboardDate||0, tradfi:h.contractType!=="PERPETUAL"}});
+}
 async function moTT(){                  // làm mới mỗi 10 giây khi đang mở tab này
   const lan = ++T.lan;
   try{
-    await layHopDong();
-    const d = await goi("ticker/24hr");
+    const ds = await layTT();
     if(lan !== T.lan) return;
-    T.ds = d.filter(x=>hopDong.has(x.symbol)).map(x=>{const h=hopDong.get(x.symbol); return {s:x.symbol, g:+x.lastPrice, p:+x.priceChangePercent, q:+x.quoteVolume, t:h.onboardDate||0, tradfi:h.contractType!=="PERPETUAL"}});
+    T.ds = ds;
     T.mau = false; baoLoi(""); veTT();
   }catch(e){
     if(lan !== T.lan) return;
