@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bot chỉ báo">
 <title>Bot chỉ báo</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNjg0NWIiLz48cGF0aCBkPSJNMTEgMzlMMjMgMTdMMzYgNDZMNDcgMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjIxIiByPSI3IiBmaWxsPSIjZmZkMjdhIiBzdHJva2U9IiMxNjg0NWIiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#ffffff">
 <script>try{const k=localStorage.getItem("cbs_nen"); if(k==="sang"||k==="toi") document.documentElement.dataset.nen=k}catch{}</script>
 <style>
@@ -29,7 +31,8 @@
 body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 .khung{max-width:1440px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
-h1{font-size:24px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.logo{width:32px;height:32px;flex:none}
+h1{display:flex;align-items:center;gap:9px;font-size:24px;line-height:1.2;margin:0;letter-spacing:-.01em}
 h2{font-size:17px;margin:0 0 12px}
 #trangthai{color:var(--phu);font-size:14px;margin-top:4px}
 button,input{font:inherit;color:inherit}
@@ -90,7 +93,7 @@ details[open] summary{margin-bottom:12px}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
 .guibot{margin-top:16px;border-top:1px solid var(--vien);padding-top:16px}.guibot button{font-size:13px;padding:0 12px;margin-top:10px}.guibot h2{margin:0}#chuaghep input{margin-top:10px}#guilink{margin-top:10px}#chuaghep .chinh{width:100%;min-height:46px;font-size:15px}
 .duphong{margin:16px 0 6px}.duphong summary{font-weight:500;font-size:13px;color:var(--phu)}#ttdb.lech{color:var(--canh);font-weight:600}#ttdb.ok{color:var(--tang);font-weight:600}
-.mobn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--vien);border-radius:6px;color:var(--chu);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.mobn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--vien);border-radius:6px;color:var(--muc);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
 .mobn svg{width:11px;height:11px}.dauchart .mobn{min-height:32px;padding:0 10px}.dauchart>.cot24{flex:none}#bnchart{margin-top:8px}#bnchart .mobn{width:100%}.the .mobn{min-height:42px;width:100%;margin-top:8px;font-size:14px}
 .nutgui{display:grid;place-items:center;min-height:46px;border-radius:8px;background:var(--nhan);color:var(--nhan-chu);font-weight:600;text-decoration:none}
 #ttbot.lech{color:var(--canh);font-weight:600}
@@ -187,7 +190,7 @@ details[open] summary{margin-bottom:12px}
   #gialon{font-size:32px}.tk24{font-size:12px;gap:3px 10px;padding-top:8px}
   .khungtg button{flex:1;padding:0}}
 @media(max-width:600px){           /* cỡ chữ gọn cho điện thoại; ô nhập giữ 16px để iPhone không tự phóng to */
-  body{font-size:14px}h1{font-size:16px}h2{font-size:15px}#trangthai{font-size:12px}
+  .logo{width:26px;height:26px}h1{gap:7px;white-space:nowrap}#trangthai{margin-top:3px}body{font-size:14px}h1{font-size:16px}h2{font-size:15px}#trangthai{font-size:12px}
   .nut button{font-size:13px;min-height:38px;padding:0 11px}#nen{width:38px}#nen svg{width:18px;height:18px}
   #coinchart .ic{width:26px;height:26px}#gialon{font-size:27px}#giaphu{font-size:12px}
   .tk24{font-size:11px;gap:3px 9px;padding-top:6px}
@@ -206,7 +209,7 @@ details[open] summary{margin-bottom:12px}
 <body>
 <div class="khung">
   <header>
-    <div><h1>Bot chỉ báo</h1><div id="trangthai" role="status">Chưa quét nhiều coin</div></div>
+    <div><h1><svg class="logo" aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#16845b"/><path d="M11 39L23 17L36 46L47 25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="21" r="7" fill="#ffd27a" stroke="#16845b" stroke-width="3"/></svg>Bot chỉ báo</h1><div id="trangthai" role="status">Chưa quét nhiều coin</div></div>
     <div class="nut">
       <button id="nen" type="button"></button>
       <button id="mau">Xem mẫu</button>
