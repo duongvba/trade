@@ -88,6 +88,9 @@ details[open] summary{margin-bottom:12px}
 .ss{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.ss th{font-weight:500;color:var(--phu);text-align:right;padding:5px 4px}.ss td{text-align:right;padding:8px 4px;border-top:1px solid var(--vien)}
 .ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td{font-weight:700}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
+.guibot{margin-top:16px;border-top:1px solid var(--vien);padding-top:16px}.guibot button{font-size:13px;padding:0 12px;margin-top:10px}
+.nutgui{display:grid;place-items:center;min-height:46px;border-radius:8px;background:var(--nhan);color:var(--nhan-chu);font-weight:600;text-decoration:none}
+#ttbot.lech{color:var(--canh);font-weight:600}
 .hangtf{display:flex;align-items:stretch;border-bottom:1px solid var(--vien);position:relative}
 .hangtf .khungtg{border:0;flex:1;margin:0!important}
 .chonkieu{position:relative;display:grid;place-items:center;width:48px;color:var(--phu)}
@@ -252,7 +255,8 @@ details[open] summary{margin-bottom:12px}
     </main>
     <aside class="hop">
       <details id="caidat"><summary>Thông số</summary><div id="ts"></div>
-        <button id="macdinh" type="button">Về mặc định</button></details>
+        <div class="guibot"><a id="guibot" class="nutgui" href="#">Gửi cho bot Telegram</a><p class="ghi" id="ttbot"></p>
+        <button id="chepbot" type="button">Chép nội dung để gửi tay</button> <button id="macdinh" type="button">Về mặc định</button></div></details>
       <p class="ghi">Tool chỉ báo tín hiệu theo quy tắc ở phần Thông số, không đặt lệnh, không cần API key. Phải giữ trang mở thì mới cập nhật.</p>
     </aside>
   </div>
@@ -262,7 +266,7 @@ details[open] summary{margin-bottom:12px}
 "use strict";
 /*LOI-BAT-DAU*/
 const M15 = 900000;
-const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1};
+const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5};
 // Các cặp đỉnh cũ - đáy đủ sâu, nhìn từ nến i. Chỉ lấy từ nến trước i.
 function capDinhDay(n, i, c){
   const dau = Math.max(c.trai, i - c.timDinh), ra = [];
@@ -393,7 +397,8 @@ const TS = [
   ["cho","Chờ giá tốt hơn nếu lời/lỗ chưa đủ","bool"],["choNen","Chờ tối đa (nến M15 tính từ đáy)",1,50],
   ["sl","SL trên đỉnh (% cú giảm)",1,200],["tp","TP trên chân nến (% cú giảm)",0,80],
   ["rr","Lời/lỗ tối thiểu",0,20],["trai","Đỉnh cao hơn mấy nến trước",2,60],
-  ["timDinh","Tìm đỉnh trong mấy nến",10,250],["quet","Quét mỗi (giây)",30,3600],["phi","Phí vào + ra (%)",0,2]
+  ["timDinh","Tìm đỉnh trong mấy nến",10,250],["quet","Quét mỗi (giây)",30,3600],["phi","Phí vào + ra (%)",0,2],
+  ["som","Bot Telegram báo sớm","bool"],["somPct","Báo sớm khi cách Entry (%)",0.1,10]
 ];
 const kho = {
   doc(k, m){try{return JSON.parse(localStorage.getItem(k)) ?? m}catch{return m}},
@@ -572,7 +577,27 @@ async function quet(){
   }
   hen = setTimeout(quet, Math.max(5000, c.quet*1000-(Date.now()-bd)));
 }
+/* ---- Gửi thông số cho bot trên laptop, qua tin nhắn Telegram ---- */
+const TEN_BOT = "vhd_trade_bot";
+function noiDungBot(){
+  const o = TS.map(([k,,kieu]) => k+"="+(kieu==="bool" ? +c[k] : c[k]));
+  o.push(c.thich ? "nguon=thich coin="+[...T.thich].sort().map(x=>x.replace(/USDT$/,"")).join(",") : "nguon=top");
+  return "/caidat "+o.join(" ");
+}
+function veBot(){
+  const nd = noiDungBot(), da = kho.doc("cbs_guibot",null), lech = da?.nd !== nd;
+  $("guibot").href = `tg://resolve?domain=${TEN_BOT}&text=${encodeURIComponent(nd)}`;
+  $("ttbot").classList.toggle("lech", lech);
+  $("ttbot").textContent = !da ? "Chưa gửi lần nào. Bấm nút, Telegram mở ra với nội dung soạn sẵn, bạn bấm Gửi." : lech ? "Đã đổi, chưa gửi cho bot." : `Đã chuyển sang Telegram lúc ${gio(da.luc)}. Bot trả lời ✅ là đã nhận.`;
+}
+const ghiGui = () => {kho.ghi("cbs_guibot",{nd:noiDungBot(),luc:Date.now()}); veBot()};
+$("guibot").onclick = () => setTimeout(ghiGui, 300);
+$("chepbot").onclick = async () => {
+  try{await navigator.clipboard.writeText(noiDungBot()); ghiGui(); $("ttbot").textContent = `Đã chép. Mở @${TEN_BOT} trong Telegram, dán vào rồi gửi.`}
+  catch{$("ttbot").textContent = noiDungBot()}
+};
 function veNguon(){
+  veBot();
   $("nguon").innerHTML = [[false,`Top ${c.soCoin} khối lượng`],[true,`Yêu thích (${T.thich.size})`]].map(([v,t])=>`<button type="button" data-nguon="${v}" aria-pressed="${v===!!c.thich}">${t}</button>`).join("");
 }
 $("nguon").onclick = e => {
