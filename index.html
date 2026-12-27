@@ -89,7 +89,7 @@ details[open] summary{margin-bottom:12px}
 #coinchart{font-size:24px}
 .nhanvc{background:var(--o);color:var(--phu);border-radius:4px;padding:2px 8px;font-size:13px;white-space:nowrap}
 #gialon{font-size:36px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
-#giaphu{font-size:14px;color:var(--phu)}
+#giaphu{font-size:14px;color:var(--phu)}#funding{font-size:13px;line-height:1.45;color:var(--phu);margin-top:5px}#funding b{font-weight:600}
 .tk24{display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:13px;margin:0;padding-top:12px}
 .tk24 dt{color:var(--phu)}.tk24 dd{margin:0;text-align:right;font-weight:600}
 .khungtg{display:flex;gap:4px;border-bottom:1px solid var(--vien)}
@@ -223,7 +223,7 @@ details[open] summary{margin-bottom:12px}
 @media(max-width:600px){           /* cỡ chữ gọn cho điện thoại; ô nhập giữ 16px để iPhone không tự phóng to */
   .logo{width:26px;height:26px}h1{gap:7px;white-space:nowrap}#trangthai{margin-top:3px}body{font-size:14px}h1{font-size:16px}h2{font-size:15px}#trangthai{font-size:12px}
   .nut button{font-size:13px;min-height:38px;padding:0 11px}#nen{width:38px}#nen svg{width:18px;height:18px}
-  #coinchart .ic{width:26px;height:26px}#gialon{font-size:27px}#giaphu{font-size:12px}
+  #coinchart .ic{width:26px;height:26px}#gialon{font-size:27px}#giaphu{font-size:12px}#funding{font-size:12px}
   .tk24{font-size:11px;gap:3px 9px;padding-top:6px}
   #dx .tt{font-size:15px}.ghi{font-size:12px}.canh{font-size:12.5px}.trong{font-size:13px}
   .muc small,.muc em,.tk small{font-size:11.5px}.muc strong{font-size:14.5px}#dx .muc strong{font-size:12.5px}.tk strong{font-size:18px}
@@ -261,7 +261,7 @@ details[open] summary{margin-bottom:12px}
       <section id="p0">
         <div class="dauchart">
           <div><div class="hangcoin"><button class="nutcoin" id="coinchart" type="button" aria-haspopup="dialog"><span id="icchart" class="ten"></span><span id="tenchart">BTCUSDT</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z" fill="currentColor"/></svg></button> <span class="nhanvc" id="vc">Vĩnh cửu</span></div>
-            <div id="gialon">-</div><div id="giaphu">&nbsp;</div></div>
+            <div id="gialon">-</div><div id="giaphu">&nbsp;</div><div id="funding" hidden></div></div>
           <div class="cot24"><dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl><div id="bnchart"></div></div>
         </div>
         <div class="ohop"><div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div><button id="batshort" type="button" role="switch" aria-checked="true" aria-label="Chỉ báo short"><i></i></button></div>
@@ -1012,6 +1012,7 @@ function trangThai(){
 }
 const gon = x => x>=1e9 ? so(+(x/1e9).toFixed(2))+"B" : x>=1e6 ? so(+(x/1e6).toFixed(2))+"M" : x>=1e3 ? so(+(x/1e3).toFixed(1))+"K" : so(+x.toFixed(1));
 function veGia(){
+  veFunding();
   const g = C.gia.at(-1), t = C.t24, mo = t ? +t.openPrice : null, ch = mo ? (g/mo-1)*100 : null;
   $("gialon").textContent = so(g);
   $("gialon").className = C.n.at(-1).c >= C.n.at(-1).o ? "xanh" : "do";
@@ -1019,7 +1020,24 @@ function veGia(){
   $("t3n").textContent = `KL 24h (${C.sym.replace(/USD[TC]$/,"")})`;
   [["t1",t&&so(+t.highPrice)],["t2",t&&so(+t.lowPrice)],["t3",t&&gon(+t.volume)],["t4",t&&gon(+t.quoteVolume)]].forEach(([k,v]) => $(k).textContent = v||"-");
 }
+/* Funding: dương thì người long trả người short, âm thì short phải trả */
+const FD = {ky:null};                     // chu kỳ thu của từng coin (1, 4 hoặc 8 giờ), tải một lần
+function veFunding(){
+  const f=C.fund, co=!C.mau && f?.sym===C.sym && f.toi>0; $("funding").hidden=!co; if(!co) return;
+  const con=Math.max(0,Math.floor((f.toi-Date.now())/1000)), hai=x=>String(x).padStart(2,"0"), ky=FD.ky?.get(C.sym);
+  $("funding").innerHTML=`Funding <b class="${f.r<0?"do":"xanh"}">${pt(f.r*100,4)}</b>${ky?` / ${ky}h`:""}<br>${f.r===0?"":f.r<0?'<span class="do">Short phải trả</span>, ':"Short được nhận, "}${f.r===0?"Còn":"còn"} ${hai(Math.floor(con/3600))}:${hai(Math.floor(con/60)%60)}:${hai(con%60)}`;
+}
+async function layFunding(){
+  const sym=C.sym; if(C.mau) return;
+  try{
+    const p=await goi("premiumIndex?symbol="+encodeURIComponent(sym));
+    if(sym===C.sym){C.fund={sym,r:+p.lastFundingRate,toi:+p.nextFundingTime,luc:Date.now()}; veFunding()}
+    if(!FD.ky){FD.ky=new Map(); try{FD.ky=new Map((await goi("fundingInfo")).map(x=>[x.symbol,x.fundingIntervalHours]))}catch{FD.ky=null} veFunding()}
+  }catch{}
+}
+setInterval(() => {if(!$("p0").hidden && !document.hidden) veFunding()}, 1000);
 async function lay24(lan){
+  if(C.fund?.sym!==C.sym || Date.now()-C.fund.luc>30000) layFunding();
   try{const t = await goi("ticker/24hr?symbol="+encodeURIComponent(C.sym)); if(lan===C.lan){C.t24=t; veGia()}}catch{}
 }
 function veDeXuat(){
