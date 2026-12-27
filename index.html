@@ -52,7 +52,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-cont
 .logo{width:32px;height:32px;flex:none}
 h1{display:flex;align-items:center;gap:9px;font-size:24px;line-height:1.2;margin:0;letter-spacing:-.01em}
 h2{font-size:17px;margin:0 0 12px}
-#trangthai{color:var(--phu);font-size:14px;margin-top:4px}
+#trangthai{color:var(--phu);font-size:14px;margin-top:4px}#xemwin{border:0;background:none;padding:0;min-height:0;font:inherit;color:inherit;text-align:left}#xemwin strong{font-weight:600}#xemwin strong:not([class]),#xemwin strong[class=""]{color:var(--muc)}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--vien);background:var(--the);font-weight:600;cursor:pointer}
 button.chinh{background:var(--nhan);color:var(--nhan-chu);border-color:var(--nhan)}
@@ -895,15 +895,24 @@ function theKeo(o){
   <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>${mo?tienLenh(o.v,o.s,o.t).replace("tienlenh","tienlenh duoi"):""}
   <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}" data-luc="${Math.floor(o.b/M15)*M15}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
 }
+function tkKeo(ds){                       // thống kê các kèo đã chạm TP hoặc SL, tính cả phí
+  const x=ds.filter(o=>o.tt==="TP"||o.tt==="SL"), w=x.filter(o=>o.tt==="TP").length, p=c.phi/100, sl=o=>o.s/o.v-1, an=o=>1-o.t/o.v-p;
+  return {x, w, R:x.reduce((t,o)=>t+(o.tt==="TP" ? an(o)/sl(o) : -1-p/sl(o)),0), U:x.reduce((t,o)=>t+(o.tt==="TP" ? an(o)/(sl(o)+p) : -1)*c.lo,0)};
+}
+const dau = (v,dv) => `<strong class="${v<0?"do":v>0?"xanh":""}">${v>0?"+":""}${v.toLocaleString("vi-VN",{maximumFractionDigits:1})}${dv}</strong>`;
+function veDau(){                         // dòng dưới tiêu đề: kết quả của bot, bấm để xem từng kèo
+  if(dangChay || !GN.ma || !KEO.ds) return;
+  const {x,w,R,U}=tkKeo(KEO.ds); if(!x.length) return;
+  $("trangthai").innerHTML = `<button type="button" id="xemwin">Bot thắng <strong>${Math.round(w/x.length*100)}%</strong> (${w}/${x.length} kèo), ${c.lo>0?dau(U,"U"):dau(R,"R")} ›</button>`;
+}
+$("trangthai").addEventListener("click", e => {if(e.target.closest("#xemwin")){KEO.xem="bot"; kho.ghi("cbs_p1","bot"); moTab(1); scrollTo(0,0)}});
 function veKeo(){
   const bot=xemBot(); $("khubot").hidden=!bot; $("khuquet").hidden=bot;
   document.querySelectorAll("[data-p1]").forEach(o=>o.setAttribute("aria-pressed",(o.dataset.p1==="bot")===bot));
   if(!bot) return;
   const ds=KEO.ds||[], n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
   $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất, ${n("som")+n("keo")} đang mở` : "");
-  const x=ds.filter(o=>o.tt==="TP"||o.tt==="SL"), w=n("TP"), p=c.phi/100, sl=o=>o.s/o.v-1, an=o=>1-o.t/o.v-p;
-  const R=x.reduce((t,o)=>t+(o.tt==="TP" ? an(o)/sl(o) : -1-p/sl(o)),0), U=x.reduce((t,o)=>t+(o.tt==="TP" ? an(o)/(sl(o)+p) : -1)*c.lo,0);
-  const dau=(v,dv)=>`<strong class="${v<0?"do":v>0?"xanh":""}">${v>0?"+":""}${v.toLocaleString("vi-VN",{maximumFractionDigits:1})}${dv}</strong>`;
+  const {x,w,R,U}=tkKeo(ds);
   $("winkeo").innerHTML = !GN.ma||!x.length ? "" : `<div class="hop"><div class="tk"><div><small>Tỷ lệ thắng</small><strong>${Math.round(w/x.length*100)}%</strong></div><div><small>Chạm TP / SL</small><strong>${w} / ${x.length-w}</strong></div>
     <div><small>Tổng sau phí</small>${dau(R,"R")}</div>${c.lo>0?`<div><small>Nếu mỗi kèo lỗ tối đa ${so(c.lo)}U</small>${dau(U,"U")}</div>`:""}</div>
     <p class="ghi">Chỉ tính kèo bot đã nhắn và đã chạm TP hoặc SL, chưa tính funding và trượt giá.${x.length<50?` Mới ${x.length} kèo, chưa đủ để kết luận.`:""}</p></div>`;
@@ -912,16 +921,16 @@ function veKeo(){
 }
 async function taiKeo(){
   clearTimeout(KEO.hen); const lan=++KEO.lan;
-  if($("p1").hidden || !xemBot()) return;
-  veKeo(); if(!GN.ma || document.hidden) return;
+  const xem=!$("p1").hidden && xemBot();
+  if(xem) veKeo(); if(!GN.ma || document.hidden) return;
   try{
     const tin=await khoChung("keo"); if(lan!==KEO.lan) return;
     KEO.ds = tin ? docKeo(tin.nd) : []; KEO.loi="";
     const can=new Set(KEO.ds.filter(o=>o.tt==="som"||o.tt==="keo").map(o=>o.c));
-    if(can.size) try{for(const x of await goi("ticker/price")) if(can.has(x.symbol)) KEO.gia.set(x.symbol,+x.price)}catch{}
+    if(xem && can.size) try{for(const x of await goi("ticker/price")) if(can.has(x.symbol)) KEO.gia.set(x.symbol,+x.price)}catch{}
     if(lan!==KEO.lan) return;
   }catch{if(lan!==KEO.lan) return; KEO.loi="Chưa kết nối được với bot, đang thử lại."}
-  veKeo(); KEO.hen=setTimeout(taiKeo,20000);
+  veDau(); if(xem) veKeo(); KEO.hen=setTimeout(taiKeo, xem?20000:60000);
 }
 async function danLink(chu){
   if(chu===undefined) try{chu=await navigator.clipboard.readText()}catch{$("oma2").focus(); $("loidan").textContent="iPhone chưa cho đọc bộ nhớ tạm. Bấm giữ vào ô trên rồi chọn Dán."; return}
@@ -950,7 +959,7 @@ $("dongcai").onclick = () => $("hopcai").close();
 $("hopcai").onclick = e => {if(e.target===$("hopcai")) $("hopcai").close()};
 $("hopcai").onclose = () => history.replaceState(null,"",location.pathname);
 $("ancai").onclick = () => {kho.ghi("cbs_ancai",true); veCai()};
-veCai();
+veCai(); taiKeo();
 for(const k of [0,1,2,3,4]) $("tab"+k).onclick = () => moTab(k);
 function veTS(){
   $("ts").innerHTML = TS.map(([k,ten,a,b]) => a==="chon"
@@ -966,7 +975,7 @@ $("ts").onchange = e => {
     c[k] = ["trai","timDinh","hoiNen","choNen","soCoin"].includes(k) ? Math.round(+o.value) : +o.value;
     o.value=c[k];
   }else c[k] = o.tagName==="SELECT" ? +o.value : o.checked;
-  kho.ghi("cbs_ts", c); veNguon(); tinh();
+  kho.ghi("cbs_ts", c); veNguon(); tinh(); veDau();
 };
 $("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh()};
 /* ---- Thị trường ---- */
