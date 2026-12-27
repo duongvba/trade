@@ -106,6 +106,7 @@ details[open] summary{margin-bottom:12px}
 .chicomay{display:none}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
 .oche,.ohop{position:relative}
+.chonts select{min-width:0;max-width:190px;min-height:38px;padding:0 8px;border:1px solid var(--vien);border-radius:8px;background:var(--o);color:var(--muc);font:inherit;font-size:14px}
 .ss{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.ss th{font-weight:500;color:var(--phu);text-align:right;padding:5px 4px}.ss td{text-align:right;padding:8px 4px;border-top:1px solid var(--vien)}
 .ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td{font-weight:700}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
@@ -320,7 +321,7 @@ details[open] summary{margin-bottom:12px}
 "use strict";
 /*LOI-BAT-DAU*/
 const M15 = 900000;
-const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5};
+const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5,xh:2};
 // Các cặp đỉnh cũ - đáy đủ sâu, nhìn từ nến i. Chỉ lấy từ nến trước i.
 function capDinhDay(n, i, c){
   const dau = Math.max(c.trai, i - c.timDinh), ra = [];
@@ -364,19 +365,36 @@ function xetKeo(n, i, c, {p, t, H, L, bd}){
   if(vao >= H || rr < c.rr-1e-9) return null;
   return {cham:n[i].h >= muc, nhanh, toiDa:nhanh?gh:c.hoiNen, iDinh:p, dinh:H, day:L, tDinh:n[p].t, tDay:n[t].t, tBao:n[i].t, giam:bd/H*100, hoi:i-t, vao, sl, tp, rr, bd};
 }
+// Xu hướng 15p ngay trước nến i. Tăng: giá vào trên EMA200 và EMA200 dốc lên. Giảm: giá vào dưới EMA200.
+// Luôn tính từ 480 nến gần nhất để web và bot ra cùng kết quả.
+function xuHuong(n, i, gia){
+  const dau = Math.max(0, i-480);
+  if(i-dau < 217) return null;
+  let e = 0, truoc = 0;
+  for(let j = dau; j < i; j++){
+    if(j < dau+200) e += n[j].c/200; else e += (n[j].c-e)*2/201;
+    if(j === i-17) truoc = e;
+  }
+  return gia <= e ? "giam" : e > truoc ? "tang" : "ngang";
+}
+const hopXH = (c, x) => !c.xh || (+c.xh === 1 ? x !== "tang" : x === "giam");
 // cho=true: trả về cả setup đang chờ giá hồi lên (cham=false).
 function timSetup(n, i, c, cho){
-  let doi = null;
+  let s = null;
   for(const d of capDinhDay(n, i, c)){
-    const s = xetKeo(n, i, c, d);
-    if(s?.cham) return s;
-    if(s && cho) doi ??= s;
+    const x = xetKeo(n, i, c, d);
+    if(x?.cham){s = x; break}
+    if(x && cho) s ??= x;
   }
-  return doi;
+  if(!s) return null;
+  s.xh = xuHuong(n, i, s.vao);
+  return hopXH(c, s.xh) ? s : null;
 }
 // Kèo trông giống setup nhưng bị loại, kèm lý do
-function keoLoai(n, c, ds){
-  const co = new Set(ds.map(s=>s.tDinh+"_"+s.tDay)), ra = [], cuoi = n.length-1;
+const LOAI_XH = {tang:"coin đang tăng", ngang:"coin đi ngang", null:"chưa đủ dữ liệu xu hướng"};
+function keoLoai(n, c, tat){               // tat: mọi kèo khi chưa lọc xu hướng
+  const co = new Set(tat.map(s=>s.tDinh+"_"+s.tDay)), cuoi = n.length-1;
+  const ra = tat.filter(s=>!hopXH(c,s.xh)).map(s=>({i:s.i, iDinh:s.iDinh, gia:n[s.i].h, lyDo:LOAI_XH[s.xh]}));
   for(let i = c.trai+3; i <= cuoi; i++) for(const {p,t,H,L,bd} of capDinhDay(n, i, c)){
     const mv = L + c.vao/100*bd, khoa = n[p].t+"_"+n[t].t;
     if(i-t > 20 || n[i].h < mv || n[i].o >= H || co.has(khoa)) continue;
@@ -397,7 +415,7 @@ function keoLoai(n, c, ds){
     co.add(khoa); ra.push({i, iDinh:p, gia:n[i].h, lyDo});
     break;
   }
-  return ra;
+  return ra.sort((a,b)=>a.i-b.i);
 }
 function ketQua(n, i, s){            // một nến chạm cả hai thì tính là SL
   for(let j = i; j < n.length; j++){
@@ -445,6 +463,7 @@ function rsiDay(a, k){                 // RSI theo cách làm mượt Wilder
 const $ = id => document.getElementById(id);
 const API = "https://fapi.binance.com/fapi/v1/";
 const TS = [
+  ["xh","Xu hướng coin (khung 15p)","chon",["Tất cả","Bỏ coin đang tăng","Chỉ coin đang giảm"]],
   ["soCoin","Số coin quét tối đa",1,300],["kl","Khối lượng 24h tối thiểu (triệu USDT)",0,100000],
   ["tang","Tăng 24h tối thiểu (%)",-100,1000],["giam","Cú giảm tối thiểu (%)",0.5,90],
   ["hoiNen","Hồi trong tối đa (nến M15)",1,50],["vao","Vào khi hồi được (% cú giảm)",10,99],
@@ -542,7 +561,7 @@ const nutBN = (sym,chu) => `<a class="mobn" data-bn="${esc(sym)}" href="${linkBN
 function the(s){
   const cu = s.kq!==undefined;          // thẻ trong tab Quá khứ
   const [ma, chu] = cu ? [s.kq, s.kq?"Chạm "+s.kq:"Chưa xong"] : ttThe(s), g = s.giaNay ?? s.gia;
-  const xh = s.e200==null ? "" : s.gia>s.e200 ? "Lúc báo giá trên EMA200, short là ngược xu hướng. " : "Lúc báo giá dưới EMA200, short là thuận xu hướng. ";
+  const xh = {tang:"Lúc báo coin đang tăng, đỉnh sau dễ cao hơn đỉnh cũ. ", giam:"Lúc báo coin đang giảm, short thuận xu hướng. ", ngang:"Lúc báo coin đi ngang. "}[s.xh] ?? "";
   return `<article class="hop the ${s.tt?"xong":""}"><div class="dau"><b class="ten">${icon(s.coin)}<span>${esc(s.coin)}${s.mau?" (mẫu)":""}</span></b><span class="nhantt ${ma}">${chu}</span></div>
   ${cu?"":`<p class="giatt">${s.tt?`<span>Báo ${baoLau(s.luc)}, ${s.tt==="TP"?"đã chạm TP":"đã chạm SL"} lúc ${gio(s.xong)}</span>`:`Giá <b>${so(g)}</b> (${pt((g/s.vao-1)*100,2)} so với Entry) <span>báo ${baoLau(s.luc)}, giá lúc ${new Date(s.capNhat||s.luc).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}</span>`}</p>`}
   <div class="muc"><div><small>Entry</small><strong>${mg(s.vao)}</strong><em>${cu?gio(s.tBao):"&nbsp;"}</em></div>
@@ -593,7 +612,7 @@ async function quetCoin(sym, tang24){
     if(!s || gia <= s.vao-.25*s.bd || Math.max(...n.slice(i).map(x=>x.h)) >= s.dinh) continue;
     if(tinHieu.some(x=>x.coin===sym && x.tDinh===s.tDinh && x.tDay===s.tDay)) return;
     const dau = Math.max(0, n.findIndex(x=>x.t===s.tDinh)-25);
-    them({...s, coin:sym, gia, tang24, e200:ema(n.map(x=>x.c),200), luc:Date.now(), nen:n.slice(dau)});
+    them({...s, coin:sym, gia, tang24, luc:Date.now(), nen:n.slice(dau)});
     keu();
     if(document.hidden) document.title = `(${++chuaXem}) Tín hiệu short`;
     return;
@@ -717,7 +736,7 @@ $("ghide").onclick = () => dongBo(true);
 $("layve").onclick = () => {
   const o=tachLenh(GN.khac.nd), moi={...c};
   for(const [k,,a,b] of TS){
-    const v=+o[k]; if(o[k]===undefined || !Number.isFinite(v) || a!=="bool" && (v<a || v>b)){veDB("Thông số của bot không đọc được.","lech"); return}
+    const v=+o[k]; if(o[k]===undefined || !Number.isFinite(v) || (a==="chon" ? !b[v] : a!=="bool" && (v<a || v>b))){veDB("Thông số của bot không đọc được.","lech"); return}
     moi[k] = a==="bool" ? !!v : v;
   }
   moi.thich = o.nguon==="thich"; c=moi;
@@ -764,7 +783,7 @@ $("mau").onclick = () => {
   const n=dong.map((d,i)=>{const k={t:t0+i*M15,o,h:Math.max(o,d)+3e-5,l:Math.min(o,d)-3e-5,c:d}; o=d; return k});
   n[15].h=.010929; n[24].l=.00975; n[26].h=.01067; n[27].h=.01077;
   for(const q of n) for(const k of "ohlc") q[k]=Math.round(q[k]*1e7);
-  const s=timSetup(n,26,MAC_DINH);
+  const s=timSetup(n,26,{...MAC_DINH,xh:0});
   them({...s, coin:"BTCUSDT", mau:true, gia:105800, giaNay:n.at(-1).c, e200:83000, luc:Date.now()-12*6e4, nen:n});
 };
 
@@ -920,7 +939,9 @@ $("ancai").onclick = () => {kho.ghi("cbs_ancai",true); veCai()};
 veCai();
 for(const k of [0,1,2,3,4]) $("tab"+k).onclick = () => moTab(k);
 function veTS(){
-  $("ts").innerHTML = TS.map(([k,ten,a,b]) => a==="bool"
+  $("ts").innerHTML = TS.map(([k,ten,a,b]) => a==="chon"
+    ? `<label class="chonts">${ten}<select data-k="${k}">${b.map((t,i)=>`<option value="${i}"${i===+c[k]?" selected":""}>${t}</option>`).join("")}</select></label>`
+    : a==="bool"
     ? `<label class="congtac">${ten}<input data-k="${k}" type="checkbox"${c[k]?" checked":""}></label>`
     : `<label>${ten}<input data-k="${k}" type="number" step="any" min="${a}" max="${b}" value="${c[k]}"></label>`).join("");
 }
@@ -930,7 +951,7 @@ $("ts").onchange = e => {
     if(o.value==="" || !o.checkValidity()){o.value=c[k]; return}
     c[k] = ["trai","timDinh","hoiNen","choNen","soCoin"].includes(k) ? Math.round(+o.value) : +o.value;
     o.value=c[k];
-  }else c[k]=o.checked;
+  }else c[k] = o.tagName==="SELECT" ? +o.value : o.checked;
   kho.ghi("cbs_ts", c); veNguon(); tinh();
 };
 $("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh()};
@@ -998,9 +1019,9 @@ function tinh(){                       // tính lại chỉ báo và đề xuấ
   C.gia = n.map(x=>x.c);
   C.e = [20,50,200].map(k => emaDay(C.gia, k));
   C.r = [6,12,24].map(k => rsiDay(C.gia, k));
-  C.ds = thongKe(n, c); C.loai = keoLoai(n, c, C.ds);
-  const s = timSetup(n, n.length-1, c, true);
-  C.doi = s && !s.cham ? s : null;
+  C.tat = thongKe(n, {...c,xh:0}); const loc = C.mau ? {...c,xh:0} : c; C.ds = C.tat.filter(s=>hopXH(loc,s.xh)); C.loai = keoLoai(n, loc, C.tat);
+  const s = timSetup(n, n.length-1, {...c,xh:0}, true), dat = s && hopXH(loc, s.xh);
+  C.doi = s && !s.cham && dat ? s : null; C.boXH = s && !s.cham && !dat ? s.xh : undefined;
   veDeXuat(); ve();
 }
 function trangThai(){
@@ -1047,14 +1068,14 @@ function veDeXuat(){
     $("dx").innerHTML = '<div class="dau"><span class="tt" style="color:var(--phu)">Chỉ báo short đang tắt</span></div>';
     C.daKeu = null; veHQ(); return;
   }
-  const [k, s] = trangThai(), gia = C.gia.at(-1), e2 = C.e[2].at(-1);
+  const [k, s] = trangThai(), gia = C.gia.at(-1);
   const tt = {vao:"Đủ điều kiện short", cho:"Chờ giá hồi lên vùng vào", chay:"Đã qua điểm vào, không vào đuổi", "":"Đứng ngoài, chưa có setup"}[k];
   const mota = {
     vao:"Giá vừa chạm vùng gần đỉnh cũ theo quy tắc của bạn. Xem lại chart trước khi quyết định.",
     cho: s && k==="cho" ? (s.nhanh ? "Đã hồi nhanh, đang chờ giá tốt hơn cho đủ lời/lỗ. " : "")+`Giá cần lên thêm ${pt((s.vao/gia-1)*100).replace("+","")} trong tối đa ${Math.max(0,s.toiDa-s.hoi)} nến nữa.` : "",
     chay:"Setup trước vẫn chưa chạm TP hay SL.",
-    "":C.loai.at(-1)?.i > C.n.length-13 ? `Kèo gần nhất bị loại: ${C.loai.at(-1).lyDo}.` : `Chưa có cú giảm từ ${so(c.giam)}% sau đỉnh kèm hồi nhanh.`}[k];
-  const xh = e2==null ? "" : gia>e2 ? "Giá trên EMA200: short là ngược xu hướng." : "Giá dưới EMA200: short là thuận xu hướng.";
+    "":C.boXH!==undefined ? `Đang có cú giảm rồi hồi, nhưng ${LOAI_XH[C.boXH]} nên bỏ qua theo mục Xu hướng coin.` : C.loai.at(-1)?.i > C.n.length-13 ? `Kèo gần nhất bị loại: ${C.loai.at(-1).lyDo}.` : `Chưa có cú giảm từ ${so(c.giam)}% sau đỉnh kèm hồi nhanh.`}[k];
+  const xh = {tang:"Coin đang tăng: đỉnh sau dễ cao hơn đỉnh cũ.", giam:"Coin đang giảm: short thuận xu hướng.", ngang:"Coin đi ngang."}[xuHuong(C.n, C.n.length-1, gia)] ?? "";
   $("dx").innerHTML = `<div class="dau"><span class="tt" style="color:var(--${k==="vao"?"giam":"muc"})">${tt}</span></div>
   <p class="ghi" style="margin-top:2px">${C.mau?"Dữ liệu mẫu. ":""}${mota} ${xh}</p>` + (s ? `<div class="muc">
   <div><small>Entry</small><strong>${mg(s.vao)}</strong></div><div><small>SL</small><strong class="do">${mg(s.sl)}</strong><em>${pt((s.sl/s.vao-1)*100)}</em></div>
@@ -1083,19 +1104,20 @@ function veHQ(){
   $("songay").innerHTML = [10,30,90].map(d=>`<button data-ngay="${d}" aria-pressed="${d===C.ngay}">${d} ngày</button>`).join("");
   const x = ds.filter(q=>q.kq), thang = x.filter(q=>q.kq==="TP").length, R = a => a.reduce((t,q)=>t+q.R,0);
   const rr = v => (v>0?"+":"")+v.toLocaleString("vi-VN",{maximumFractionDigits:1})+"R", mR = v => v<0?"do":v>0?"xanh":"";
-  const nguoc = q => C.e[2][q.i]!=null && q.vao>C.e[2][q.i], coE = x.filter(q=>C.e[2][q.i]!=null);
-  const nhom = (ten,a) => a.length ? `${ten}: thắng ${a.filter(q=>q.kq==="TP").length}/${a.length}, ${rr(R(a))}. ` : "";
   let chuoi=0, dai=0; for(const q of x){chuoi = q.kq==="SL"?chuoi+1:0; dai=Math.max(dai,chuoi)}
   const soSanh = [["Vào ngay khi hồi đủ",false],["Chờ giá tốt hơn",true]].map(([ten,cho]) => {
     const y=(cho===c.cho?ds:thongKe(C.n,{...c,cho})).filter(q=>q.kq), w=y.filter(q=>q.kq==="TP").length;
     return `<tr${cho===c.cho?' class="dung"':""}><td>${ten}</td><td>${y.length}</td><td>${y.length?Math.round(w/y.length*100)+"%":"-"}</td><td class="${mR(R(y))}">${rr(R(y))}</td></tr>`;
   }).join("");
-  const bangSS = `<table class="ss"><tr><th>So sánh cách vào</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${soSanh}</table>`;
+  const ssXH = [["Đang tăng","tang"],["Đi ngang","ngang"],["Đang giảm","giam"]].map(([ten,k]) => {
+    const y=C.tat.filter(q=>q.kq&&q.xh===k), w=y.filter(q=>q.kq==="TP").length;
+    return `<tr${hopXH(c,k)&&+c.xh?' class="dung"':""}><td>${ten}</td><td>${y.length}</td><td>${y.length?Math.round(w/y.length*100)+"%":"-"}</td><td class="${mR(R(y))}">${rr(R(y))}</td></tr>`}).join("");
+  const bangSS = `<table class="ss"><tr><th>Xu hướng coin lúc báo</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${ssXH}</table><table class="ss"><tr><th>So sánh cách vào</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${soSanh}</table>`;
   const thuc = Math.round((C.n.at(-1).t-C.n[0].t)/864e5);
   $("hqnd").innerHTML = (C.mau ? '<p class="ghi">Dữ liệu mẫu, không phải kết quả thật.</p>' : C.taiCu ? '<p class="ghi">Đang tải thêm chart cũ</p>' : "") + (!ds.length ? `<div class="trong">Không có tín hiệu nào trong ${thuc} ngày. Thử ${soCoDinh(C.tf)?"đổi khung":"xem nhiều ngày hơn"} hoặc đổi coin.</div>${bangSS}` :
     `<div class="tk" style="margin-top:8px"><div><small>Tổng sau phí</small><strong class="${mR(R(x))}">${rr(R(x))}</strong></div><div><small>Tỷ lệ thắng</small><strong>${x.length?Math.round(thang/x.length*100)+"%":"-"}</strong></div>
     <div><small>Chạm TP / SL</small><strong>${thang} / ${x.length-thang}</strong></div><div><small>Thua liền nhiều nhất</small><strong>${dai}</strong></div></div>
-    <p class="ghi">${nhom("Ngược EMA200",coE.filter(nguoc))}${nhom("Thuận EMA200",coE.filter(q=>!nguoc(q)))}Tính trên ${thuc} ngày. 1R là số tiền mất khi chạm SL, chưa tính funding và trượt giá.${x.length<50?" Dưới 50 lệnh thì chưa đủ để kết luận.":""}</p>
+    <p class="ghi">Tính trên ${thuc} ngày. 1R là số tiền mất khi chạm SL, chưa tính funding và trượt giá.${x.length<50?" Dưới 50 lệnh thì chưa đủ để kết luận.":""}</p>
     ${bangSS}<div style="margin-top:10px">${[...ds].reverse().slice(0,60).map(q=>`<button class="dongth" data-toi="${q.tBao}" aria-current="${q.tBao===C.chon}"><span>${gioC(q.tBao)}<small>Giảm ${q.giam.toLocaleString("vi-VN",{maximumFractionDigits:1})}%, entry ${mg(q.vao)}</small></span><b class="${q.kq==="TP"?"xanh":q.kq==="SL"?"do":""}">${q.kq?"Chạm "+q.kq:"Chưa xong"}</b><b class="${mR(q.R)}">${q.kq?rr(q.R):"-"}</b></button>`).join("")}</div>`);
 }
 function diToi(q, cuon){                // đưa chart tới một tín hiệu
