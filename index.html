@@ -235,6 +235,7 @@ details[open] summary{margin-bottom:12px}
         <button id="xemthem" hidden>Xem thêm</button>
       </section>
       <section id="p1" hidden>
+        <div class="loaitt" id="nguon" role="group" aria-label="Nguồn coin để quét"></div>
         <div class="hangkieu"><span id="demth"></span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div id="tinhieu" class="ds"></div>
         <p><button id="xoa" hidden>Xóa danh sách</button></p>
@@ -258,7 +259,7 @@ details[open] summary{margin-bottom:12px}
 "use strict";
 /*LOI-BAT-DAU*/
 const M15 = 900000;
-const MAC_DINH = {coin:"",soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1};
+const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1};
 // Nến i có phải nến đầu tiên chạm vùng vào lệnh? Đỉnh và đáy chỉ lấy từ nến trước i.
 // cho=true: trả về cả setup đang chờ giá hồi lên (cham=false).
 function timSetup(n, i, c, cho){
@@ -340,7 +341,6 @@ function rsiDay(a, k){                 // RSI theo cách làm mượt Wilder
 const $ = id => document.getElementById(id);
 const API = "https://fapi.binance.com/fapi/v1/";
 const TS = [
-  ["coin","Chỉ canh các coin này (để trống là tự chọn)","text"],
   ["soCoin","Số coin quét tối đa",1,300],["kl","Khối lượng 24h tối thiểu (triệu USDT)",0,100000],
   ["tang","Tăng 24h tối thiểu (%)",-100,1000],["giam","Cú giảm tối thiểu (%)",0.5,90],
   ["hoiNen","Hồi trong tối đa (nến M15)",1,50],["vao","Báo khi hồi được (% cú giảm)",10,99],
@@ -495,13 +495,13 @@ async function layHopDong(){            // danh sách hợp đồng USDT vĩnh c
   lucHopDong = Date.now();
 }
 async function quet(){
+  hen = 0;
   const bd = Date.now();
   try{
     await layHopDong();
     const hopLe = new Set([...hopDong.values()].filter(s=>s.contractType==="PERPETUAL").map(s=>s.symbol));
     let ds = (await goi("ticker/24hr")).filter(t=>hopLe.has(t.symbol));
-    const rieng = c.coin.toUpperCase().split(/[\s,;]+/).filter(Boolean);
-    if(rieng.length) ds = ds.filter(t=>rieng.includes(t.symbol));
+    if(c.thich) ds = ds.filter(t=>T.thich.has(t.symbol));
     else ds = ds.filter(t=>+t.quoteVolume>=c.kl*1e6 && +t.priceChangePercent>=c.tang).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,c.soCoin);
     const hang = [...ds]; let xong = 0, loi = 0, tong = ds.length;
     await Promise.all(Array.from({length:6}, async()=>{
@@ -517,7 +517,7 @@ async function quet(){
     }
     kho.ghi("cbs_th", tinHieu.filter(x=>!x.mau)); veTinHieu();
     if(!dangChay) return;
-    baoLoi(!tong ? "Không có coin nào khớp bộ lọc. Kiểm tra lại phần Thông số." : loi===tong ? "Lượt quét này không lấy được dữ liệu, trang sẽ tự thử lại." : "");
+    baoLoi(!tong ? (c.thich ? "Chưa có coin yêu thích để quét. Vào Thị trường, bấm ngôi sao cạnh coin bạn muốn canh." : "Không có coin nào khớp bộ lọc. Kiểm tra lại phần Thông số.") : loi===tong ? "Lượt quét này không lấy được dữ liệu, trang sẽ tự thử lại." : "");
     $("trangthai").textContent = `Đang canh ${tong} coin, quét xong lúc ${new Date().toLocaleTimeString("vi-VN")}` + (loi?`, ${loi} coin lỗi`:"");
   }catch(e){
     if(!dangChay) return;
@@ -525,6 +525,14 @@ async function quet(){
   }
   hen = setTimeout(quet, Math.max(5000, c.quet*1000-(Date.now()-bd)));
 }
+function veNguon(){
+  $("nguon").innerHTML = [[false,`Top ${c.soCoin} khối lượng`],[true,`Yêu thích (${T.thich.size})`]].map(([v,t])=>`<button type="button" data-nguon="${v}" aria-pressed="${v===!!c.thich}">${t}</button>`).join("");
+}
+$("nguon").onclick = e => {
+  const v=e.target.dataset.nguon; if(!v || (v==="true")===!!c.thich) return;
+  c.thich = v==="true"; kho.ghi("cbs_ts",c); veNguon();
+  if(dangChay && hen){clearTimeout(hen); dangQuet = quet()}      // đang chờ lượt sau thì quét lại luôn
+};
 let dangQuet = Promise.resolve();
 $("chay").onclick = async () => {
   dangChay = !dangChay;
@@ -651,9 +659,9 @@ $("ts").onchange = e => {
     c[k] = ["trai","timDinh","hoiNen","soCoin"].includes(k) ? Math.round(+o.value) : +o.value;
     o.value=c[k];
   }else c[k]=o.value;
-  kho.ghi("cbs_ts", c); tinh();
+  kho.ghi("cbs_ts", c); veNguon(); tinh();
 };
-$("macdinh").onclick = () => {c={...MAC_DINH}; kho.ghi("cbs_ts",c); veTS(); tinh()};
+$("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh()};
 /* ---- Thị trường ---- */
 const LOAI = {thich:"Yêu thích", tang:"Tăng giá", giam:"Giảm giá", kl:"KL 24h", moi:"Mới", tradfi:"TradFi"};
 const T = {loai:"tang", so:20, ds:[], thich:new Set(kho.doc("cbs_thich2",["BTCUSDT"])), mau:false, hen:0, lan:0};
@@ -703,7 +711,7 @@ $("timcoin").oninput = () => {T.so=20; veTT()};
 $("xemthem").onclick = () => {T.so+=30; veTT()};
 $("dstt").onclick = e => {
   const k = e.target.closest("[data-sao]")?.dataset.sao; if(!k) return;
-  T.thich.has(k) ? T.thich.delete(k) : T.thich.add(k); kho.ghi("cbs_thich2",[...T.thich]); veTT();
+  T.thich.has(k) ? T.thich.delete(k) : T.thich.add(k); kho.ghi("cbs_thich2",[...T.thich]); veTT(); veNguon();
 };
 
 /* ---- Chart trực tiếp ---- */
@@ -1122,7 +1130,12 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change", veNen);
 
 addEventListener("resize", () => {if(innerWidth>820 && document.body.classList.contains("ts")) moTab(0)});
 if(innerWidth > 820) $("caidat").open = true;
-veKieu(); veNen(); veTS(); veTinHieu(); moChart(C.sym, C.tf);
+if(c.coin){                              // chuyển danh sách gõ tay của bản cũ sang yêu thích
+  for(const x of c.coin.toUpperCase().split(/[\s,;]+/).filter(Boolean)) T.thich.add(x);
+  c.thich = true; kho.ghi("cbs_thich2",[...T.thich]);
+}
+delete c.coin; kho.ghi("cbs_ts",c);
+veNguon(); veKieu(); veNen(); veTS(); veTinHieu(); moChart(C.sym, C.tf);
 </script>
 </body>
 </html>
