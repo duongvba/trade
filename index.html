@@ -141,7 +141,7 @@ details[open] summary{margin-bottom:12px}
 #trucgia{position:absolute;top:0;right:0;touch-action:none;cursor:ns-resize}
 #vtren,#vduoi{position:absolute;left:0;right:0;touch-action:pan-y;cursor:crosshair}
 #vtren{top:0}#vtren.tudo{touch-action:none}
-#tudong{position:absolute;right:10px;width:36px;min-height:36px;padding:0;font-size:15px;background:var(--nen)}
+#tudong{position:absolute;right:6px;width:36px;min-height:36px;padding:0;font-size:15px;background:var(--nen)}
 #venow{position:absolute;min-height:26px;padding:0 8px;border-radius:7px;font-size:12px;border-color:var(--phu);background:var(--nen)}
 #venow::before{content:"";position:absolute;inset:-9px}
 #bangsoi{position:absolute;top:24px;left:6px;margin:0;padding:6px 8px;border-radius:6px;display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:11.5px;line-height:1.4;background:color-mix(in srgb,var(--o) 88%,transparent);pointer-events:none}
@@ -1122,8 +1122,9 @@ function ve(){
   g.font = FT; g.textBaseline = "middle";
   const le1 = Math.min(8,Math.max(...n.slice(-30).map(q=>(String(+q.c.toFixed(10)).match(/e-(\d+)$/)?.[1]|0) || (String(q.c).split(".")[1]||"").length)));
   const sg = v => v.toLocaleString("vi-VN",{minimumFractionDigits:le1,maximumFractionDigits:le1});
-  g.font = "600 "+FT;
-  const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+20); g.font = FT;
+  const FG = (W<600?10:11.5)+"px system-ui,sans-serif", XG = W-4;      // chữ cột giá, dồn sát mép phải
+  g.font = "600 "+FG;
+  const rong = Math.ceil(g.measureText(sg(Math.max(...n.slice(-200).map(q=>q.h)))).width+9); g.font = FT;
   const [k, s] = C.short ? trangThai() : ["", null], DS = C.short ? C.ds : [], PW = W, AX = W-rong, DH = H-24, PH = Math.round(DH*.64), R1 = PH+20, R2 = PH+Math.round(DH*.17), V1 = R2+20, b = PW/C.so, tr = C.phai-C.so;
   const a = Math.max(0,Math.floor(tr)), z = Math.min(n.length-1,Math.ceil(C.phai)), X = i => (i-tr+.5)*b;
   const dg = C.kieu==="duong"||C.kieu==="vung", tren = q => dg?q.c:q.h, duoi = q => dg?q.c:q.l;
@@ -1213,7 +1214,7 @@ function ve(){
   chuthich(10,[20,50,200].map((k,j)=>[`EMA${k}: ${C.e[j][ii]==null?"-":so(+C.e[j][ii].toPrecision(5))}`,mau3[j]]));
   chuthich(PH+11,[6,12,24].map((k,j)=>[`RSI${k}: ${C.r[j][ii]==null?"-":so(+C.r[j][ii].toFixed(1))}`,mau3[j]]));
   chuthich(R2+11,[[`KL: ${gon(n[ii].v||0)}`,m("phu")]]);
-  g.textAlign="left"; chu("70",AX+8,YR(70),m("phu")); chu("30",AX+8,YR(30),m("phu")); chu(gon(vm),AX+8,V1,m("phu"));
+  g.font=FG; g.textAlign="right"; chu("70",XG,YR(70),m("phu")); chu("30",XG,YR(30),m("phu")); chu(gon(vm),XG,V1,m("phu"));
   const the=[];
   if(thayCuoi) the.push({y:Y(gia),chu:sg(gia),nen:m("muc"),mau:m("nen")});
   if(sel) the.push({y:Y(sel.sl),chu:sg(sel.sl),nen:m("giam"),mau:m("the")},{y:Y(sel.vao),chu:sg(sel.vao),nen:m("canh"),mau:m("canh-nen")},{y:Y(sel.tp),chu:sg(sel.tp),nen:m("tang"),mau:m("the")});
@@ -1222,19 +1223,20 @@ function ve(){
   for(const t of the){
     let y=Math.max(28,Math.min(PH-9,t.y));
     for(let lan=0;lan<6;lan++){const v=dat.find(u=>Math.abs(u-y)<18); if(v===undefined) break; y = t.y<v && v-18>9 ? v-18 : v+18}
-    dat.push(y); g.fillStyle=t.nen; g.beginPath(); g.roundRect(AX+3,y-9,rong-6,18,4); g.fill();
-    g.fillStyle=t.mau; g.textAlign="left"; g.fillText(t.chu,AX+8,y+.5);
+    dat.push(y); g.fillStyle=t.nen; g.beginPath(); g.roundRect(AX,y-8.5,rong,17,3); g.fill();
+    g.fillStyle=t.mau; g.fillText(t.chu,XG,y+.5);
   }
-  g.font=FT; g.fillStyle=m("phu");
-  for(const t of nhan) if(t.y>24 && t.y<PH-6 && !dat.some(y=>Math.abs(y-t.y)<16)) chu(t.chu,AX+8,t.y,m("phu"));
+  g.fillStyle=m("phu");
+  for(const t of nhan) if(t.y>24 && t.y<PH-6 && !dat.some(y=>Math.abs(y-t.y)<16)) chu(t.chu,XG,t.y,m("phu"));
+  g.font=FT; g.textAlign="left";
   veSoi();
   function veSoi(){                     // đường soi, nhãn giá, giờ và bảng số liệu
     const bs=$("bangsoi"); if(!C.soi){bs.hidden=true; return}
     const x=X(isoi), y=Math.max(20,Math.min(PH,C.soi.y)), v=hi-y/PH*(hi-lo), q=n[isoi];
     g.strokeStyle=m("muc"); g.lineWidth=1; g.setLineDash([3,3]); g.beginPath(); g.moveTo(x,20); g.lineTo(x,DH); g.moveTo(0,y); g.lineTo(AX,y); g.stroke(); g.setLineDash([]);
     g.fillStyle=m("muc"); g.beginPath(); g.arc(x,y,2.5,0,7); g.fill();
-    const yn=Math.max(37,Math.min(PH-17,y)); g.beginPath(); g.roundRect(AX+1,yn-17,rong-2,34,5); g.fill();
-    g.fillStyle=m("nen"); g.textAlign="left"; g.font="600 "+FT; g.fillText(sg(v),AX+7,yn-7); g.font=FT; g.fillText(pt((v/gia-1)*100,2),AX+7,yn+8);
+    const yn=Math.max(37,Math.min(PH-17,y)); g.beginPath(); g.roundRect(AX,yn-16,rong,32,4); g.fill();
+    g.fillStyle=m("nen"); g.textAlign="right"; g.font="600 "+FG; g.fillText(sg(v),XG,yn-6.5); g.font=FG; g.fillText(pt((v/gia-1)*100,2),XG,yn+7.5); g.font=FT; g.textAlign="left";
     const tg=gioC(q?q.t:n.at(-1).t+(isoi-n.length+1)*TFMS[C.tf]), w=g.measureText(tg).width+14, xg=Math.max(0,Math.min(W-w,x-w/2));
     g.fillStyle=m("muc"); g.beginPath(); g.roundRect(xg,DH+2,w,20,5); g.fill(); g.fillStyle=m("nen"); g.fillText(tg,xg+7,DH+12.5);
     bs.hidden=!q; if(!q) return;
@@ -1243,7 +1245,7 @@ function ve(){
   }
 }
 function veCuoi(){C.tay = null; C.so = Math.min(C.n.length, innerWidth<600?60:110); C.phai = C.n.length+C.so*DEM()}
-const DEM = () => (C.rong||70)/(C.PW||cv.clientWidth||360)+.05;   // chừa chỗ cho cột giá
+const DEM = () => (C.rong||50)/(C.PW||cv.clientWidth||360)+.05;   // chừa chỗ cho cột giá
 async function moChart(sym, tf){
   sym = sym.trim().toUpperCase().replace(/[\s/.]/g,"").replace(/(USDT|USDC)P$/,"$1");
   if(!/(USDT|USDC)$/.test(sym)) sym += "USDT";
