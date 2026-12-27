@@ -14,7 +14,7 @@
 /* Chạy như app: iPhone không có manifest thì biểu tượng giữ nguyên địa chỉ lúc thêm, nhờ đó mang được dữ liệu theo sau dấu # */
 const LA_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
 const LA_APP = navigator.standalone===true || matchMedia("(display-mode:standalone)").matches;
-const KHOA_MANG = ["cbs_ts","cbs_ghep","cbs_dongbo","cbs_thich2","cbs_khung","cbs_kieu","cbs_short","cbs_ngay","cbs_chart2","cbs_nen"];
+const KHOA_MANG = ["cbs_ts","cbs_setup","cbs_ghep","cbs_dongbo","cbs_thich2","cbs_khung","cbs_kieu","cbs_short","cbs_ngay","cbs_chart2","cbs_nen"];
 if(LA_APP && LA_IOS) document.documentElement.classList.add("app");
 if(!LA_IOS){const l=document.createElement("link"); l.rel="manifest"; l.href="app.webmanifest"; document.head.append(l)}
 if(location.hash.startsWith("#app=")){
@@ -109,7 +109,7 @@ details[open] summary{margin-bottom:12px}
 label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:42px;padding:0 10px;border:1px solid var(--vien);border-radius:8px;background:var(--o);color:var(--muc);font:inherit;font-size:16px}
 .tienlenh{margin:8px 0 0!important}.tienlenh.duoi{margin:-3px 0 11px!important}.tienlenh b{color:var(--muc);font-weight:600}
 .ss{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.ss th{font-weight:500;color:var(--phu);text-align:right;padding:5px 4px}.ss td{text-align:right;padding:8px 4px;border-top:1px solid var(--vien)}
-.ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td{font-weight:700}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
+.ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td,.ss .xem td{font-weight:700}.ss .xem td:first-child::after{content:" (đang xem)";font-weight:400;color:var(--phu)}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
 .guibot{margin-top:16px;border-top:1px solid var(--vien);padding-top:16px}.guibot button{font-size:13px;padding:0 12px;margin-top:10px}.guibot h2{margin:0}#chuaghep input{margin-top:10px}#guilink{margin-top:10px}#chuaghep .chinh{width:100%;min-height:46px;font-size:15px}
 .duphong{margin:16px 0 6px}.duphong summary{font-weight:500;font-size:13px;color:var(--phu)}#ttdb.lech{color:var(--canh);font-weight:600}#ttdb.ok{color:var(--tang);font-weight:600}
@@ -187,6 +187,15 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
 .hangkieu .chonkieu{display:flex;gap:7px;width:auto;height:44px;padding:0 4px}.hangkieu .chonkieu span{display:flex}
 .loaitt{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:6px 0 4px}
 .loaitt::-webkit-scrollbar{display:none}
+.hangsu{padding:2px 0}.hangsu button{min-height:32px}.hangsu[hidden]{display:none}
+#ts h2{margin:20px 0 6px}#ts h2:first-child{margin-top:4px}
+.dongsu{display:flex;align-items:center;gap:8px;border-top:1px solid var(--vien)}.dongsu[aria-current=true]{background:var(--o)}
+.dongsu>button{flex:1;min-width:0;min-height:52px;border:0;border-radius:0;background:none;text-align:left;padding:6px 8px;overflow-wrap:anywhere}.dongsu small{display:block;color:var(--phu);font-weight:400;font-size:12px}
+#ts .gat{flex:none;position:relative;display:block;width:60px;height:48px;margin:0;padding:0;border:0}.gat input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gat i{position:absolute;top:11px;left:8px;width:44px;height:26px;border-radius:13px;background:var(--phu);pointer-events:none}.gat i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--nen);transition:transform .15s}
+.gat input:checked+i{background:var(--tang)}.gat input:checked+i::after{transform:translateX(18px)}.gat input:focus-visible+i{outline:2px solid var(--muc);outline-offset:2px}
+#ts label.tenst{grid-template-columns:auto minmax(0,1fr)}
+#themsu,#xoasu{width:100%;margin-top:10px}.tensu{margin:4px 0 0}
 .loaitt button{border:0;background:none;padding:0;white-space:nowrap;color:var(--phu);font-size:17px;font-weight:500}
 .loaitt button[aria-pressed=true]{color:var(--muc);font-weight:700}
 .dongtt{display:grid;grid-template-columns:32px minmax(0,1fr) auto 86px;gap:0 9px;align-items:center}
@@ -267,6 +276,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
           <div class="cot24"><dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl><div id="bnchart"></div></div>
         </div>
         <div class="ohop"><div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div><button id="batshort" type="button" role="switch" aria-checked="true" aria-label="Chỉ báo short"><i></i></button></div>
+        <div class="loaitt hangsu" data-hangsu role="group" aria-label="Setup" hidden></div>
         <div class="hangtf"><div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
           <div class="chonkieu"><span class="ickieu"></span><select id="kieu" data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div class="oche"><canvas id="cv" role="img" aria-label="Biểu đồ nến kèm EMA, đỉnh cũ, Entry, SL, TP, RSI và khối lượng"></canvas><div id="vtren"></div><div id="vduoi"></div><dl id="bangsoi" hidden></dl><div id="trucgia" title="Kéo lên xuống để chỉnh độ cao, chạm hai lần để về tự động"></div><button id="venow" type="button" aria-label="Về nến mới nhất" hidden></button><button id="tudong" type="button" aria-label="Độ cao tự động" title="Độ cao tự động" hidden>A</button><div id="nhay" hidden><button type="button" id="truoc" aria-label="Tín hiệu trước">‹</button><span id="stt"></span><button type="button" id="saukia" aria-label="Tín hiệu sau">›</button></div></div>
@@ -290,7 +300,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
       </section>
       <section id="p2" hidden>
         <div class="hqdau"><button class="nutcoin" id="choncoin" type="button" aria-haspopup="dialog"><span id="icqk"></span><span id="tenqk"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z" fill="currentColor"/></svg></button>
-          <div class="loaitt" id="ngayqk" role="group" aria-label="Số ngày"></div></div>
+          <div class="loaitt hangsu" data-hangsu role="group" aria-label="Setup" hidden></div><div class="loaitt" id="ngayqk" role="group" aria-label="Số ngày"></div></div>
         <div class="hangkieu"><span>Chart từng tín hiệu</span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div id="quakhu"></div>
       </section>
@@ -306,7 +316,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
           <details class="duphong"><summary>Gửi tay qua Telegram</summary><a id="guibot" class="nutgui" href="#">Gửi cho bot Telegram</a><p class="ghi" id="ttbot"></p>
           <button id="chepbot" type="button">Chép nội dung để gửi tay</button></details>
           <button type="button" data-cai id="cai2" hidden>Cài app ra màn hình chính</button>
-          <button id="macdinh" type="button">Đặt thông số về mặc định</button></div></details>
+          <button id="macdinh" type="button">Đặt setup đang chỉnh và phần chung về mặc định</button></div></details>
       <p class="ghi">Tool chỉ báo tín hiệu theo quy tắc ở phần Thông số, không đặt lệnh, không cần API key. Phải giữ trang mở thì mới cập nhật.</p>
     </aside>
   </div>
@@ -480,6 +490,26 @@ const kho = {
   ghi(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch{}}
 };
 let c = {...MAC_DINH, ...kho.doc("cbs_ts", {})};
+/* Setup: mỗi lối đánh có tên, công tắc và bộ số riêng. c luôn là phần chung + bộ số của setup đang chọn */
+const RIENG = ["xh","giam","hoiNen","vao","cho","choNen","sl","tp","rr","trai","timDinh"], SETUP_GOC = "Short đỉnh cũ", SETUP_TOI_DA = 8;   // thứ tự này phải khớp với bot
+const rieng = o => Object.fromEntries(RIENG.map(k=>[k,o[k]??MAC_DINH[k]]));
+const SU = {ds:[], chon:"1", hoiXoa:"", ...kho.doc("cbs_setup",{})};
+if(!SU.ds.length) SU.ds = [{id:"1", ten:SETUP_GOC, bat:true, p:rieng(c)}];
+const suChon = () => SU.ds.find(x=>x.id===SU.chon) ?? SU.ds[0], suBat = () => SU.ds.filter(x=>x.bat), tenSU = id => SU.ds.find(x=>x.id===id)?.ten ?? "Setup đã xóa";
+SU.chon = suChon().id; Object.assign(c, suChon().p);
+function luuTS(){Object.assign(suChon().p, rieng(c)); kho.ghi("cbs_ts",c); kho.ghi("cbs_setup",{ds:SU.ds,chon:SU.chon})}
+function chonSU(id){                      // đổi setup đang xem trên chart, Quá khứ và phần chỉnh số
+  if(!SU.ds.some(x=>x.id===id)) return;
+  SU.chon=id; SU.hoiXoa=""; Object.assign(c, suChon().p); luuTS(); veTS();
+}
+function veChonSU(){                      // hàng chọn setup, chỉ hiện khi có từ hai setup
+  document.querySelectorAll("[data-hangsu]").forEach(o=>{o.hidden=SU.ds.length<2; o.innerHTML=SU.ds.map(x=>`<button type="button" data-su="${x.id}" aria-pressed="${x.id===SU.chon}">${esc(x.ten)}${x.bat?"":" (tắt)"}</button>`).join("")});
+}
+function tenMoi(ten, tru){                // gọn, tối đa 24 chữ, không trùng
+  const g=[...ten.replace(/\s+/g," ").trim()].slice(0,24).join("").trim(); if(!g) return "";
+  let t=g; for(let i=2; SU.ds.some(x=>x.id!==tru && x.ten===t); i++) t=[...g].slice(0,21).join("")+" "+i;
+  return t;
+}
 let tinHieu = kho.doc("cbs_th", []);
 let dangChay = false, hen = 0, am = null, hopDong = null, lucHopDong = 0, nghiDen = 0, chuaXem = 0;
 
@@ -576,9 +606,9 @@ function the(s){
   <div><small>TP</small><strong class="xanh">${mg(s.tp)}</strong><em>${pt((s.tp/s.vao-1)*100)}</em></div>
   <div><small>Lời/lỗ</small><strong>${so(Math.round(s.rr*100)/100)}:1</strong></div></div>
   ${cu||s.tt?"":tienLenh(s.vao,s.sl,s.tp)}
-  ${s.mau?bieuDo(s.nen,s):`<button type="button" class="chamchart" data-mo="${esc(s.coin)}"${cu?` data-luc="${s.tBao}"`:""} aria-label="Mở chart ${esc(s.coin)}">${bieuDo(s.nen,s)}Mở chart ›</button>`}
+  ${s.mau?bieuDo(s.nen,s):`<button type="button" class="chamchart" data-mo="${esc(s.coin)}"${s.st?` data-st="${esc(s.st)}"`:""}${cu?` data-luc="${s.tBao}"`:""} aria-label="Mở chart ${esc(s.coin)}">${bieuDo(s.nen,s)}Mở chart ›</button>`}
   ${cu||s.mau?"":nutBN(s.coin,"Mở trên Binance")}
-  <p class="ghi">${xh}Đỉnh cũ ${so(s.dinh)} lúc ${gio(s.tDinh)}, giảm ${pt(s.giam).slice(1)}, hồi trong ${s.hoi} nến.${s.tang24==null?"":` 24h: ${pt(s.tang24)}.`}</p></article>`;
+  <p class="ghi">${s.ten?`Setup ${esc(s.ten)}. `:""}${xh}Đỉnh cũ ${so(s.dinh)} lúc ${gio(s.tDinh)}, giảm ${pt(s.giam).slice(1)}, hồi trong ${s.hoi} nến.${s.tang24==null?"":` 24h: ${pt(s.tang24)}.`}</p></article>`;
 }
 function veTinHieu(){
   const d = tinHieu.map(s=>[ttThe(s)[2],s]).sort((a,b)=>a[0]-b[0] || b[1].luc-a[1].luc), gan = d.filter(x=>x[0]===0).length;
@@ -614,17 +644,18 @@ async function quetCoin(sym, tang24){
   if(n.length < 30) return;
   const gia = n.at(-1).c;
   for(const s of tinHieu) if(s.coin===sym && !s.mau && !s.tt) capNhatThe(s, n);
-  // Xem cả nến vừa đóng, phòng khi giá chạm vùng ngay giữa 2 lần quét
-  for(const i of [n.length-1, n.length-2]){
-    const s = timSetup(n, i, c);
+  // Xem cả nến vừa đóng, phòng khi giá chạm vùng ngay giữa 2 lần quét. Nhiều setup cùng khớp một cú giảm thì chỉ ra một thẻ
+  const hop = [];
+  for(const x of suBat()) for(const i of [n.length-1, n.length-2]){
+    const s = timSetup(n, i, {...c, ...x.p});
     if(!s || gia <= s.vao-.25*s.bd || Math.max(...n.slice(i).map(x=>x.h)) >= s.dinh) continue;
-    if(tinHieu.some(x=>x.coin===sym && x.tDinh===s.tDinh && x.tDay===s.tDay)) return;
-    const dau = Math.max(0, n.findIndex(x=>x.t===s.tDinh)-25);
-    them({...s, coin:sym, gia, tang24, luc:Date.now(), nen:n.slice(dau)});
-    keu();
-    if(document.hidden) document.title = `(${++chuaXem}) Tín hiệu short`;
-    return;
+    hop.push({...s, st:x.id, ten:x.ten}); break;
   }
+  const s = hop[0]; if(!s || tinHieu.some(x=>x.coin===sym && x.tDay===s.tDay)) return;
+  const dau = Math.max(0, n.findIndex(x=>x.t===s.tDinh)-25);
+  them({...s, ten:hop.map(x=>x.ten).join(", "), coin:sym, gia, tang24, luc:Date.now(), nen:n.slice(dau)});
+  keu();
+  if(document.hidden) document.title = `(${++chuaXem}) Tín hiệu short`;
 }
 async function layHopDong(){            // danh sách hợp đồng USDT vĩnh cửu, nhớ trong 1 giờ
   if(hopDong && Date.now()-lucHopDong < 3600000) return;
@@ -654,7 +685,7 @@ async function quet(){
     }
     kho.ghi("cbs_th", tinHieu.filter(x=>!x.mau)); veTinHieu();
     if(!dangChay) return;
-    baoLoi(!tong ? (c.thich ? "Chưa có coin yêu thích để quét. Vào Thị trường, bấm ngôi sao cạnh coin bạn muốn canh." : "Không có coin nào khớp bộ lọc. Kiểm tra lại phần Thông số.") : loi===tong ? "Lượt quét này không lấy được dữ liệu, trang sẽ tự thử lại." : "");
+    baoLoi(!suBat().length ? "Chưa bật setup nào nên không có tín hiệu. Bật trong phần Thông số." : !tong ? (c.thich ? "Chưa có coin yêu thích để quét. Vào Thị trường, bấm ngôi sao cạnh coin bạn muốn canh." : "Không có coin nào khớp bộ lọc. Kiểm tra lại phần Thông số.") : loi===tong ? "Lượt quét này không lấy được dữ liệu, trang sẽ tự thử lại." : "");
     $("trangthai").textContent = `Đang canh ${tong} coin, quét xong lúc ${new Date().toLocaleTimeString("vi-VN")}` + (loi?`, ${loi} coin lỗi`:"");
   }catch(e){
     if(!dangChay) return;
@@ -665,7 +696,8 @@ async function quet(){
 /* ---- Gửi thông số cho bot trên laptop, qua tin nhắn Telegram ---- */
 const TEN_BOT = "vhd_trade_bot";
 function noiDungBot(){
-  const o = TS.map(([k,,kieu]) => k+"="+(kieu==="bool" ? +c[k] : c[k]));
+  const g = {...c, ...SU.ds[0].p}, o = TS.map(([k]) => k+"="+Number(g[k]));       // bộ số lẻ là của setup đầu tiên, cho bot bản cũ
+  for(const x of SU.ds) o.push(`setup=${x.id}:${+x.bat}:${encodeURIComponent(x.ten)}:${RIENG.map(k=>+x.p[k]).join("/")}`);
   o.push(c.thich ? "nguon=thich coin="+[...T.thich].sort().map(x=>x.replace(/USDT$/,"")).join(",") : "nguon=top");
   return "/caidat "+o.join(" ");
 }
@@ -685,9 +717,16 @@ $("chepbot").onclick = async () => {
 const GN = {ma:kho.doc("cbs_ghep",""), hen:0, lan:0, cho:0, khac:null, nd:null, thieuBot:false};
 const MAU_LINK = /https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[\w.-]+\/)?s\/[\w-]{20,}\/exec/;
 const tachLenh = nd => Object.fromEntries(nd.split(/\s+/).slice(1).map(m => [m.slice(0,m.indexOf("=")), m.slice(m.indexOf("=")+1)]));
+function docSU(nd){                       // danh sách setup trong tin; tin bản cũ thì coi như một setup. Sai dạng thì trả về null
+  try{
+    const ds=[...nd.matchAll(/\ssetup=(\S+)/g)].map(m=>m[1].split(":")), hop=(k,v)=>{const [,,a,b]=TS.find(x=>x[0]===k); return Number.isFinite(v) && (a==="chon" ? !!b[v] : a==="bool" || v>=a && v<=b)};
+    const kq = ds.length ? ds.map(([id,bat,ten,g])=>({id,bat:bat==="1",ten:decodeURIComponent(ten),so:g.split("/")})) : [{id:"1",bat:true,ten:SETUP_GOC,so:(o=>RIENG.map(k=>o[k]))(tachLenh(nd))}];
+    return kq.every(x=>/^[a-z0-9]{1,8}$/.test(x.id) && x.ten && RIENG.every((k,i)=>hop(k,+x.so[i]))) ? kq.map(({id,ten,bat,so})=>({id,ten,bat,p:Object.fromEntries(RIENG.map((k,i)=>[k,k==="cho"?!!+so[i]:+so[i]]))})) : null;
+  }catch{return null}
+}
 function giong(a, b){
   const x=tachLenh(a), y=tachLenh(b), ds=o=>(o.coin||"").split(",").filter(Boolean).sort().join();
-  return TS.every(([k])=>+x[k]===+y[k]) && x.nguon===y.nguon && ds(x)===ds(y);
+  return TS.every(([k])=>RIENG.includes(k) || +x[k]===+y[k]) && JSON.stringify(docSU(a))===JSON.stringify(docSU(b)) && x.nguon===y.nguon && ds(x)===ds(y);
 }
 function veDB(chu, kieu=""){
   if(chu!==undefined){$("ttdb").textContent=chu; $("ttdb").className="ghi "+kieu}
@@ -715,7 +754,7 @@ async function dongBo(epGui){
     const chuaGui = da && !giong(da.nd,nd), gui1 = da && giong(da.nd,nd);
     if(!epGui && bot && (!da || gui1 && bot.luc>da.luc)){
       GN.khac=bot;
-      if(!da && !c.thich && TS.every(([k])=>+c[k]===+MAC_DINH[k])){$("layve").click(); return}      // máy mới, chưa chỉnh gì: lấy luôn của bot
+      if(!da && !c.thich && SU.ds.length===1 && TS.every(([k])=>+c[k]===+MAC_DINH[k])){$("layve").click(); return}      // máy mới, chưa chỉnh gì: lấy luôn của bot
       veDB("Bot đang dùng thông số khác với web. Bạn muốn giữ bản nào?","lech"); return;
     }
     if(epGui || chuaGui || !da){
@@ -742,15 +781,16 @@ $("oma").oninput = e => {if(MAU_LINK.test(e.target.value)) ghepNoi(e.target.valu
 $("boghep").onclick = () => {clearTimeout(GN.hen); GN.lan++; GN.ma=""; GN.khac=null; GN.thieuBot=false; kho.ghi("cbs_ghep",""); kho.ghi("cbs_dongbo",null); dongBo()};
 $("ghide").onclick = () => dongBo(true);
 $("layve").onclick = () => {
-  const o=tachLenh(GN.khac.nd), moi={...c};
+  const o=tachLenh(GN.khac.nd), moi={...c}, su=docSU(GN.khac.nd);
+  if(!su){veDB("Thông số của bot không đọc được.","lech"); return}
   for(const [k,,a,b] of TS){
     const v=+o[k]; if(o[k]===undefined || !Number.isFinite(v) || (a==="chon" ? !b[v] : a!=="bool" && (v<a || v>b))){veDB("Thông số của bot không đọc được.","lech"); return}
     moi[k] = a==="bool" ? !!v : v;
   }
-  moi.thich = o.nguon==="thich"; c=moi;
+  moi.thich = o.nguon==="thich"; c=moi; SU.ds=su; SU.chon=suChon().id; SU.hoiXoa=""; Object.assign(c,suChon().p);
   if(c.thich){T.thich=new Set((o.coin||"").split(",").filter(Boolean).map(x=>x+"USDT")); kho.ghi("cbs_thich2",[...T.thich])}
   kho.ghi("cbs_dongbo",{nd:noiDungBot(),luc:GN.khac.luc}); GN.khac=null;
-  kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh(); dongBo();
+  luuTS(); veTS(); veNguon(); tinh(); dongBo();
 };
 document.addEventListener("visibilitychange", () => {if(!document.hidden && GN.ma) dongBo()});
 function veNguon(){
@@ -762,7 +802,7 @@ function veNguon(){
 }
 $("nguon").onclick = e => {
   const v=e.target.dataset.nguon; if(!v || (v==="true")===!!c.thich) return;
-  c.thich = v==="true"; kho.ghi("cbs_ts",c); veNguon();
+  c.thich = v==="true"; luuTS(); veNguon();
   if(dangChay && hen){clearTimeout(hen); dangQuet = quet()}      // đang chờ lượt sau thì quét lại luôn
 };
 let dangQuet = Promise.resolve();
@@ -802,16 +842,19 @@ function veChonQK(){
   $("icqk").innerHTML = icon(Q.sym); $("tenqk").textContent = Q.sym;
   $("ngayqk").innerHTML = [7,30,90,180].map(d=>`<button type="button" data-ngay="${d}" aria-pressed="${d===Q.ngay}">${d} ngày</button>`).join("");
 }
-async function xemQK(){                 // tự chạy khi đổi coin hoặc số ngày
-  const lan = ++Q.lan, sym = Q.sym, ngay = Q.ngay;
+const khoaQK = () => [Q.sym,Q.ngay,JSON.stringify(rieng(c)),c.phi].join();
+async function xemQK(){                 // tự chạy khi đổi coin, số ngày hoặc setup
+  const lan = ++Q.lan, sym = Q.sym, ngay = Q.ngay, kn = sym+ngay, khoa = khoaQK();
   veChonQK(); baoLoi(""); veQK = () => {}; Q.xong = "";
   $("quakhu").innerHTML = `<div class="trong">Đang tải ${ngay} ngày của ${esc(sym)}</div>`;
   try{
     let n=[], st=Date.now()-ngay*86400000;
-    for(;;){
+    const co = Q.kn===kn && Date.now()-Q.lucTai<300000; if(co) n=Q.n;       // chỉ đổi setup thì khỏi tải lại
+    while(!co){
       const lo=await layNen(sym,1500,st); if(lan!==Q.lan) return;
       n=n.concat(lo); if(lo.length<1500) break; st=lo.at(-1).t+M15; await cho(250);
     }
+    if(!co){Q.n=n; Q.kn=kn; Q.lucTai=Date.now()}
     const ds=thongKe(n,c), xong=ds.filter(s=>s.kq), thang=xong.filter(s=>s.kq==="TP").length, R=xong.reduce((a,s)=>a+s.R,0);
     veQK = () => {$("quakhu").innerHTML = !ds.length ? `<div class="trong">${esc(sym)} không có tín hiệu nào trong ${ngay} ngày. Thử giảm mức "Cú giảm tối thiểu".</div>` :
       `<div class="hop" style="margin-bottom:14px"><h2>${esc(sym)}, ${ngay} ngày qua</h2><div class="tk">
@@ -822,7 +865,7 @@ async function xemQK(){                 // tự chạy khi đổi coin hoặc s�
       <div class="ds">${[...ds].reverse().slice(0,60).map(s=>{
         const p=n.findIndex(x=>x.t===s.tDinh);
         return the({...s,coin:sym,nen:n.slice(Math.max(0,p-20),Math.min(s.j+4,s.i+70))})}).join("")}</div>`};
-    veQK(); Q.xong = sym+ngay;
+    veQK(); Q.xong = khoa;
     kho.ghi("cbs_qk",{sym,ngay});
   }catch(e){
     if(lan!==Q.lan) return;
@@ -876,7 +919,7 @@ function moTab(k){
   const tay = k===1 && !xemBot(); $("mau").hidden = k===2||k===3||k===1&&!tay; $("chay").hidden = !tay; document.body.classList.toggle("quet", tay);
   if(k===1) veKeo(); taiKeo();
   if(k===0) ve();
-  if(k===2){Q.sym ??= C.sym; if(Q.xong!==Q.sym+Q.ngay) xemQK(); else veChonQK()}
+  if(k===2){Q.sym ??= C.sym; if(Q.xong!==khoaQK()) xemQK(); else veChonQK()}
   clearTimeout(T.hen); if(k===4) moTT();
 }
 /* ---- Kèo bot đã nhắn, bot đưa lên qua Apps Script ---- */
@@ -885,15 +928,15 @@ const TTKEO = {som:"Sắp có kèo", keo:"Đang chạy", TP:"Chạm TP", SL:"Ch�
 const xemBot = () => (KEO.xem ?? (GN.ma?"bot":"quet"))==="bot";
 function docKeo(nd){                      // chỉ nhận đúng dạng, dòng lạ thì bỏ
   return nd.replace(/^\/keo /,"").split(";").map(d=>{
-    const [c0,tt,b,v,sl,t,d0,x,n]=d.split(","), o={c:c0,tt,b:b*1e3,v:+v,s:+sl,t:+t,d:+d0,x:x*1e3,n};
+    const [c0,tt,b,v,sl,t,d0,x,n,st="1",im]=d.split(","), o={c:c0,tt,b:b*1e3,v:+v,s:+sl,t:+t,d:+d0,x:x*1e3,n,st,im:im==="1"};
     return /^[\p{L}\p{N}]{1,25}USDT$/u.test(c0) && TTKEO[tt] && [o.b,o.v,o.s,o.t,o.d].every(z=>z>0) ? o : null}).filter(Boolean);
 }
 function theKeo(o){
   const mo=o.tt==="som"||o.tt==="keo", g=KEO.gia.get(o.c), lai=o.tt==="TP"?(1-o.t/o.v)*100:o.tt==="SL"?(1-o.s/o.v)*100:null;
   return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${o.tt==="keo"?"gan":o.tt}">${TTKEO[o.tt]}${lai===null?"":" "+pt(lai)}</span></div>
-  <p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`báo ${baoLau(o.b)}`:`Báo ${gio(o.b)}${o.x?`, xong ${gio(o.x)}`:""}`}</span></p>
+  <p class="ghi tensu">${esc(tenSU(o.st))}</p><p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`báo ${baoLau(o.b)}`:`Báo ${gio(o.b)}${o.x?`, xong ${gio(o.x)}`:""}`}</span></p>
   <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>${mo?tienLenh(o.v,o.s,o.t).replace("tienlenh","tienlenh duoi"):""}
-  <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}" data-luc="${Math.floor(o.b/M15)*M15}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
+  <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}" data-st="${esc(o.st)}" data-luc="${Math.floor(o.b/M15)*M15}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
 }
 function tkKeo(ds){                       // thống kê các kèo đã chạm TP hoặc SL, tính cả phí
   const x=ds.filter(o=>o.tt==="TP"||o.tt==="SL"), w=x.filter(o=>o.tt==="TP").length, p=c.phi/100, sl=o=>o.s/o.v-1, an=o=>1-o.t/o.v-p;
@@ -902,7 +945,7 @@ function tkKeo(ds){                       // thống kê các kèo đã chạm T
 const dau = (v,dv) => `<strong class="${v<0?"do":v>0?"xanh":""}">${v>0?"+":""}${v.toLocaleString("vi-VN",{maximumFractionDigits:1})}${dv}</strong>`;
 function veDau(){                         // dòng dưới tiêu đề: kết quả của bot, bấm để xem từng kèo
   if(dangChay || !GN.ma || !KEO.ds) return;
-  const {x,w,R,U}=tkKeo(KEO.ds); if(!x.length) return;
+  const {x,w,R,U}=tkKeo(KEO.ds.filter(o=>!o.im)); if(!x.length) return;
   $("trangthai").innerHTML = `<button type="button" id="xemwin">Bot thắng <strong>${Math.round(w/x.length*100)}%</strong> (${w}/${x.length} kèo), ${c.lo>0?dau(U,"U"):dau(R,"R")} ›</button>`;
 }
 $("trangthai").addEventListener("click", e => {if(e.target.closest("#xemwin")){KEO.xem="bot"; kho.ghi("cbs_p1","bot"); moTab(1); scrollTo(0,0)}});
@@ -910,12 +953,15 @@ function veKeo(){
   const bot=xemBot(); $("khubot").hidden=!bot; $("khuquet").hidden=bot;
   document.querySelectorAll("[data-p1]").forEach(o=>o.setAttribute("aria-pressed",(o.dataset.p1==="bot")===bot));
   if(!bot) return;
-  const ds=KEO.ds||[], n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
+  const tat=KEO.ds||[], ds=tat.filter(o=>!o.im), n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
   $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất, ${n("som")+n("keo")} đang mở` : "");
   const {x,w,R,U}=tkKeo(ds);
   $("winkeo").innerHTML = !GN.ma||!x.length ? "" : `<div class="hop"><div class="tk"><div><small>Tỷ lệ thắng</small><strong>${Math.round(w/x.length*100)}%</strong></div><div><small>Chạm TP / SL</small><strong>${w} / ${x.length-w}</strong></div>
     <div><small>Tổng sau phí</small>${dau(R,"R")}</div>${c.lo>0?`<div><small>Nếu mỗi kèo lỗ tối đa ${so(c.lo)}U</small>${dau(U,"U")}</div>`:""}</div>
     <p class="ghi">Chỉ tính kèo bot đã nhắn và đã chạm TP hoặc SL, chưa tính funding và trượt giá.${x.length<50?` Mới ${x.length} kèo, chưa đủ để kết luận.`:""}</p></div>`;
+  const ma=[...new Set([...suBat().map(q=>q.id),...tat.map(o=>o.st)])];
+  if(ma.length>1 && x.length) $("winkeo").innerHTML += `<table class="ss"><tr><th>Từng setup</th><th>Kèo</th><th>Thắng</th><th>Tổng</th></tr>${ma.map(k=>{
+    const y=tkKeo(tat.filter(o=>o.st===k)); return `<tr><td>${esc(tenSU(k))}</td><td>${y.x.length}</td><td>${y.x.length?Math.round(y.w/y.x.length*100)+"%":"-"}</td><td>${y.x.length?dau(y.R,"R"):"-"}</td></tr>`}).join("")}</table><p class="ghi">Bảng này tính cả kèo khớp cùng cú giảm mà bot không nhắn lần nữa, nên cộng lại có thể nhiều hơn số trên.</p>`;
   $("dskeo").innerHTML = ds.length ? [...ds].sort((a,b)=>mo(b)-mo(a)||b.b-a.b).map(theKeo).join("") :
     `<div class="trong">${!GN.ma ? `Chưa ghép nối với bot.<br>Chép link Apps Script rồi bấm nút dưới, một lần là xong.</div><div class="danlink"><button type="button" class="chinh" data-dan>Dán link Apps Script</button><input id="oma2" inputmode="url" placeholder="Hoặc dán link vào đây" aria-label="Link Apps Script" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="ghi" id="loidan" role="status"></p>` : KEO.loi ? "Chưa tải được kèo." : KEO.ds===null ? "Đang tải" : "Chưa có kèo nào.<br>Bot nhắn kèo qua Telegram là hiện ở đây."}</div>`;
 }
@@ -961,23 +1007,49 @@ $("hopcai").onclose = () => history.replaceState(null,"",location.pathname);
 $("ancai").onclick = () => {kho.ghi("cbs_ancai",true); veCai()};
 veCai(); taiKeo();
 for(const k of [0,1,2,3,4]) $("tab"+k).onclick = () => moTab(k);
-function veTS(){
-  $("ts").innerHTML = TS.map(([k,ten,a,b]) => a==="chon"
+const oTS = ([k,ten,a,b]) => a==="chon"
     ? `<label class="chonts">${ten}<select data-k="${k}">${b.map((t,i)=>`<option value="${i}"${i===+c[k]?" selected":""}>${t}</option>`).join("")}</select></label>`
     : a==="bool"
     ? `<label class="congtac">${ten}<input data-k="${k}" type="checkbox"${c[k]?" checked":""}></label>`
-    : `<label>${ten}<input data-k="${k}" type="number" step="any" min="${a}" max="${b}" value="${c[k]}"></label>`).join("");
+    : `<label>${ten}<input data-k="${k}" type="number" step="any" min="${a}" max="${b}" value="${c[k]}"></label>`;
+function veTS(){
+  const x=suChon(), r=TS.filter(([k])=>RIENG.includes(k)), g=TS.filter(([k])=>!RIENG.includes(k));
+  $("ts").innerHTML = `<h2>Setup</h2><div class="dssu">${SU.ds.map(q=>`<div class="dongsu" aria-current="${q.id===x.id}"><button type="button" data-su="${q.id}">${esc(q.ten)}<small>${q.id===x.id?"Đang chỉnh bên dưới":"Bấm để xem và chỉnh"}</small></button><label class="gat"><input type="checkbox" role="switch" data-bat="${q.id}"${q.bat?" checked":""} aria-label="Bật ${esc(q.ten)}"><i></i></label></div>`).join("")}</div>
+  ${suBat().length?"":'<p class="ghi lech">Chưa bật setup nào, bot sẽ không báo kèo.</p>'}
+  ${SU.ds.length<SETUP_TOI_DA?'<button type="button" id="themsu">Tạo setup mới</button><p class="ghi">Setup mới chép số từ setup đang chỉnh và để tắt. Sửa số, xem lại trên Chart hoặc Quá khứ rồi hãy bật.</p>':`<p class="ghi">Đã đủ ${SETUP_TOI_DA} setup.</p>`}
+  <h2>Số của setup: ${esc(x.ten)}</h2><label class="tenst">Tên<input id="tensu" type="text" maxlength="24" value="${esc(x.ten)}" autocomplete="off"></label>${r.map(oTS).join("")}
+  ${SU.ds.length>1?`<button type="button" id="xoasu">${SU.hoiXoa===x.id?`Bấm lần nữa để xóa ${esc(x.ten)}`:"Xóa setup này"}</button>`:""}
+  <h2>Dùng chung cho mọi setup</h2>${g.map(oTS).join("")}`;
+  veChonSU();
 }
+function doiSU(){luuTS(); veTS(); veNguon(); tinh(); veDau()}
 $("ts").onchange = e => {
   const o=e.target, k=o.dataset.k;
+  if(o.dataset.bat){SU.ds.find(x=>x.id===o.dataset.bat).bat=o.checked; doiSU(); $("ts").querySelector(`[data-bat="${o.dataset.bat}"]`)?.focus(); return}
+  if(o.id==="tensu"){const x=suChon(); x.ten=tenMoi(o.value,x.id)||x.ten; doiSU(); return}
+  if(!k) return;
   if(o.type==="number"){
     if(o.value==="" || !o.checkValidity()){o.value=c[k]; return}
     c[k] = ["trai","timDinh","hoiNen","choNen","soCoin"].includes(k) ? Math.round(+o.value) : +o.value;
     o.value=c[k];
   }else c[k] = o.tagName==="SELECT" ? +o.value : o.checked;
-  kho.ghi("cbs_ts", c); veNguon(); tinh(); veDau();
+  luuTS(); veNguon(); tinh(); veDau();
 };
-$("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; kho.ghi("cbs_ts",c); veTS(); veNguon(); tinh()};
+$("ts").onclick = e => {
+  if(e.target.id==="themsu"){
+    const x=suChon(); let id; do id=Math.random().toString(36).slice(2,7)+"x"; while(SU.ds.some(q=>q.id===id));
+    SU.ds.push({id, ten:tenMoi("Setup "+(SU.ds.length+1)), bat:false, p:{...x.p}}); SU.chon=id; SU.hoiXoa=""; doiSU(); $("tensu").focus(); $("tensu").select();
+  }
+  if(e.target.id==="xoasu"){
+    if(SU.hoiXoa!==SU.chon){SU.hoiXoa=SU.chon; veTS(); $("xoasu").focus(); return}
+    SU.ds=SU.ds.filter(x=>x.id!==SU.chon); SU.hoiXoa=""; SU.chon=SU.ds[0].id; Object.assign(c,SU.ds[0].p); doiSU();
+  }
+};
+document.addEventListener("click", e => {
+  const b=e.target.closest("[data-su]"); if(!b || b.dataset.su===SU.chon) return;
+  chonSU(b.dataset.su); tinh(); if(!$("p2").hidden) xemQK();
+});
+$("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; doiSU()};
 /* ---- Thị trường ---- */
 const PHO_BIEN = new Map("BTC ETH BNB SOL XRP DOGE ADA TRX HYPE LINK SUI AVAX TON XLM BCH HBAR LTC 1000SHIB DOT UNI 1000PEPE AAVE NEAR ZEC XMR TAO APT ARB OP ENA ONDO WLD ICP ETC ATOM FIL INJ POL TRUMP 1000BONK WIF".split(" ").map((k,i)=>[k+"USDT",i]));   // xếp theo độ quen thuộc, coin nào Binance không có thì tự ẩn
 const LOAI = {thich:"Yêu thích", pho:"Phổ biến", tang:"Tăng giá", giam:"Giảm giá", kl:"KL 24h", moi:"Mới", tradfi:"TradFi"};
@@ -1120,7 +1192,7 @@ function veHQ(){
   const ds = C.ds, vt = ds.findIndex(q=>q.tBao===C.chon);
   $("nhay").hidden = !ds.length;
   $("stt").textContent = vt<0 ? `${ds.length} tín hiệu` : `${vt+1}/${ds.length}`;
-  const dau = [C.sym,C.tf,C.ngay,C.n[0].t,C.taiCu,C.chon,C.mau,JSON.stringify(c),C.n.at(-1).t,ds.map(q=>q.tBao+q.kq).join()].join("|");
+  const dau = [C.sym,C.tf,C.ngay,C.n[0].t,C.taiCu,C.chon,C.mau,JSON.stringify([c,SU.ds]),C.n.at(-1).t,ds.map(q=>q.tBao+q.kq).join()].join("|");
   if(dau===hqDau) return;               // không vẽ lại khi chưa có gì đổi
   hqDau = dau;
   $("songay").hidden = !C.mau && !!soCoDinh(C.tf);
@@ -1135,7 +1207,10 @@ function veHQ(){
   const ssXH = [["Đang tăng","tang"],["Đi ngang","ngang"],["Đang giảm","giam"]].map(([ten,k]) => {
     const y=C.tat.filter(q=>q.kq&&q.xh===k), w=y.filter(q=>q.kq==="TP").length;
     return `<tr${hopXH(c,k)&&+c.xh?' class="dung"':""}><td>${ten}</td><td>${y.length}</td><td>${y.length?Math.round(w/y.length*100)+"%":"-"}</td><td class="${mR(R(y))}">${rr(R(y))}</td></tr>`}).join("");
-  const bangSS = `<table class="ss"><tr><th>Xu hướng coin lúc báo</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${ssXH}</table><table class="ss"><tr><th>So sánh cách vào</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${soSanh}</table>`;
+  const ssSU = SU.ds.length<2 ? "" : `<table class="ss"><tr><th>So sánh setup</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${SU.ds.map(q => {
+    const y=(q.id===SU.chon?ds:thongKe(C.n,{...c,...q.p})).filter(z=>z.kq), w=y.filter(z=>z.kq==="TP").length;
+    return `<tr${q.id===SU.chon?' class="xem"':""}><td>${esc(q.ten)}</td><td>${y.length}</td><td>${y.length?Math.round(w/y.length*100)+"%":"-"}</td><td class="${mR(R(y))}">${rr(R(y))}</td></tr>`}).join("")}</table>`;
+  const bangSS = ssSU+`<table class="ss"><tr><th>Xu hướng coin lúc báo</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${ssXH}</table><table class="ss"><tr><th>So sánh cách vào</th><th>Lệnh</th><th>Thắng</th><th>Tổng</th></tr>${soSanh}</table>`;
   const thuc = Math.round((C.n.at(-1).t-C.n[0].t)/864e5);
   $("hqnd").innerHTML = (C.mau ? '<p class="ghi">Dữ liệu mẫu, không phải kết quả thật.</p>' : C.taiCu ? '<p class="ghi">Đang tải thêm chart cũ</p>' : "") + (!ds.length ? `<div class="trong">Không có tín hiệu nào trong ${thuc} ngày. Thử ${soCoDinh(C.tf)?"đổi khung":"xem nhiều ngày hơn"} hoặc đổi coin.</div>${bangSS}` :
     `<div class="tk" style="margin-top:8px"><div><small>Tổng sau phí</small><strong class="${mR(R(x))}">${rr(R(x))}</strong></div><div><small>Tỷ lệ thắng</small><strong>${x.length?Math.round(thang/x.length*100)+"%":"-"}</strong></div>
@@ -1404,6 +1479,7 @@ document.addEventListener("click", e => {
   try{am ??= new AudioContext(); am.resume()}catch{}
   const bn=e.target.closest?.("[data-bn]")?.dataset.bn; if(bn) navigator.clipboard?.writeText(bn).catch(()=>{});   // app không nhảy đúng coin thì dán vào ô tìm
   const o=e.target.closest?.("[data-mo]"), s=o?.dataset.mo;
+  if(s && o.dataset.st && o.dataset.st!==SU.chon) chonSU(o.dataset.st);      // chart hiện đúng setup đã báo kèo
   if(s){C.denTH=+o.dataset.luc||null; const d=(Date.now()-C.denTH)/864e5; if(C.denTH && d>C.ngay-1 && C.ngay<90) C.ngay=d<29?30:90}
   if(s && T.mau && e.target.closest("#p4")){moTab(0); moMau(); scrollTo(0,0)}
   else if(s){moTab(0); moChart(s,"15m"); scrollTo(0,0)}
@@ -1506,7 +1582,7 @@ if(c.coin){                              // chuyển danh sách gõ tay của b�
   for(const x of c.coin.toUpperCase().split(/[\s,;]+/).filter(Boolean)) T.thich.add(x);
   c.thich = true; kho.ghi("cbs_thich2",[...T.thich]);
 }
-delete c.coin; kho.ghi("cbs_ts",c);
+delete c.coin; luuTS();
 veNguon(); veKieu(); veNen(); veTS(); veTinHieu(); dongBo();
 const tuLink = (new URLSearchParams(location.search).get("coin")||"").toUpperCase();
 if(/^[\p{L}\p{N}]{1,25}USDT$/u.test(tuLink)){C.sym=tuLink; C.tf="15m"; history.replaceState(null,"",location.pathname)}
