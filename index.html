@@ -176,7 +176,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
 .motai{margin-top:10px}
 .chamchart{display:block;width:100%;padding:0;border:0;background:none;text-align:right;font-weight:500;font-size:13px;color:var(--phu);min-height:0}
 .doi2{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--o);border-radius:9px;padding:3px;margin:4px 0 12px;max-width:420px}.doi2 button{-webkit-tap-highlight-color:transparent;border:0;background:none;min-height:36px;padding:0;border-radius:7px;color:var(--phu);font-size:14px;font-weight:600}.doi2 button[aria-pressed=true]{background:var(--nen);color:var(--muc)}
-#ttkeo{margin:0 0 10px}.danlink{display:grid;gap:10px;max-width:420px;margin:14px auto 0}.danlink input{width:100%;min-width:0;box-sizing:border-box;min-height:44px}.danlink .chinh{min-height:44px}.danlink .ghi{margin:0;text-align:center}
+#ttkeo{margin:0 0 10px}#winkeo .hop{margin-bottom:12px}#winkeo .tk{margin-bottom:8px}#winkeo .ghi{margin:0}.danlink{display:grid;gap:10px;max-width:420px;margin:14px auto 0}.danlink input{width:100%;min-width:0;box-sizing:border-box;min-height:44px}.danlink .chinh{min-height:44px}.danlink .ghi{margin:0;text-align:center}
 .hai{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hai .mobn{margin-top:0;width:100%;min-height:40px;font-family:inherit;background:none}.keo .muc{margin:9px 0 11px}.nhantt.som{background:#fff1d6;color:#7a4b00}.dau>.nhantt.som{color:#7a4b00}.dau>.nhantt.huy,.dau>.nhantt.lo,.dau>.nhantt.het{color:var(--phu)}
 .the.xong .muc,.the.xong svg,.the.xong .ic{opacity:.5}
 .nhantt{font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--o);color:var(--muc);white-space:nowrap}
@@ -282,7 +282,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
       </section>
       <section id="p1" hidden>
         <div class="doi2" id="cheqet" role="group" aria-label="Nguồn tín hiệu"><button type="button" data-p1="bot">Bot báo</button><button type="button" data-p1="quet">Tự quét</button></div>
-        <div id="khubot"><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
+        <div id="khubot"><div id="winkeo"></div><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
         <div id="khuquet"><div class="loaitt" id="nguon" role="group" aria-label="Nguồn coin để quét"></div>
         <div class="hangkieu"><span id="demth"></span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div id="tinhieu" class="ds"></div>
@@ -900,7 +900,13 @@ function veKeo(){
   document.querySelectorAll("[data-p1]").forEach(o=>o.setAttribute("aria-pressed",(o.dataset.p1==="bot")===bot));
   if(!bot) return;
   const ds=KEO.ds||[], n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
-  $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất: ${n("keo")} đang chạy, ${n("TP")} chạm TP, ${n("SL")} chạm SL` : "");
+  $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất, ${n("som")+n("keo")} đang mở` : "");
+  const x=ds.filter(o=>o.tt==="TP"||o.tt==="SL"), w=n("TP"), p=c.phi/100, sl=o=>o.s/o.v-1, an=o=>1-o.t/o.v-p;
+  const R=x.reduce((t,o)=>t+(o.tt==="TP" ? an(o)/sl(o) : -1-p/sl(o)),0), U=x.reduce((t,o)=>t+(o.tt==="TP" ? an(o)/(sl(o)+p) : -1)*c.lo,0);
+  const dau=(v,dv)=>`<strong class="${v<0?"do":v>0?"xanh":""}">${v>0?"+":""}${v.toLocaleString("vi-VN",{maximumFractionDigits:1})}${dv}</strong>`;
+  $("winkeo").innerHTML = !GN.ma||!x.length ? "" : `<div class="hop"><div class="tk"><div><small>Tỷ lệ thắng</small><strong>${Math.round(w/x.length*100)}%</strong></div><div><small>Chạm TP / SL</small><strong>${w} / ${x.length-w}</strong></div>
+    <div><small>Tổng sau phí</small>${dau(R,"R")}</div>${c.lo>0?`<div><small>Nếu mỗi kèo lỗ tối đa ${so(c.lo)}U</small>${dau(U,"U")}</div>`:""}</div>
+    <p class="ghi">Chỉ tính kèo bot đã nhắn và đã chạm TP hoặc SL, chưa tính funding và trượt giá.${x.length<50?` Mới ${x.length} kèo, chưa đủ để kết luận.`:""}</p></div>`;
   $("dskeo").innerHTML = ds.length ? [...ds].sort((a,b)=>mo(b)-mo(a)||b.b-a.b).map(theKeo).join("") :
     `<div class="trong">${!GN.ma ? `Chưa ghép nối với bot.<br>Chép link Apps Script rồi bấm nút dưới, một lần là xong.</div><div class="danlink"><button type="button" class="chinh" data-dan>Dán link Apps Script</button><input id="oma2" inputmode="url" placeholder="Hoặc dán link vào đây" aria-label="Link Apps Script" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="ghi" id="loidan" role="status"></p>` : KEO.loi ? "Chưa tải được kèo." : KEO.ds===null ? "Đang tải" : "Chưa có kèo nào.<br>Bot nhắn kèo qua Telegram là hiện ở đây."}</div>`;
 }
