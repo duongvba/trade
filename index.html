@@ -90,6 +90,8 @@ details[open] summary{margin-bottom:12px}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
 .guibot{margin-top:16px;border-top:1px solid var(--vien);padding-top:16px}.guibot button{font-size:13px;padding:0 12px;margin-top:10px}.guibot h2{margin:0}#chuaghep input{margin-top:10px}#guilink{margin-top:10px}#chuaghep .chinh{width:100%;min-height:46px;font-size:15px}
 .duphong{margin:16px 0 6px}.duphong summary{font-weight:500;font-size:13px;color:var(--phu)}#ttdb.lech{color:var(--canh);font-weight:600}#ttdb.ok{color:var(--tang);font-weight:600}
+.mobn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--vien);border-radius:6px;color:var(--chu);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.mobn svg{width:11px;height:11px}.dauchart .mobn{min-height:32px;padding:0 10px}.dauchart>.cot24{flex:none}#bnchart{margin-top:8px}#bnchart .mobn{width:100%}.the .mobn{min-height:42px;width:100%;margin-top:8px;font-size:14px}
 .nutgui{display:grid;place-items:center;min-height:46px;border-radius:8px;background:var(--nhan);color:var(--nhan-chu);font-weight:600;text-decoration:none}
 #ttbot.lech{color:var(--canh);font-weight:600}
 .hangtf{display:flex;align-items:stretch;border-bottom:1px solid var(--vien);position:relative}
@@ -225,7 +227,7 @@ details[open] summary{margin-bottom:12px}
         <div class="dauchart">
           <div><button class="nutcoin" id="coinchart" type="button" aria-haspopup="dialog"><span id="icchart" class="ten"></span><span id="tenchart">BTCUSDT</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4z" fill="currentColor"/></svg></button> <span class="nhanvc" id="vc">Vĩnh cửu</span>
             <div id="gialon">-</div><div id="giaphu">&nbsp;</div></div>
-          <dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl>
+          <div class="cot24"><dl class="tk24"><dt>Cao 24h</dt><dd id="t1">-</dd><dt>Thấp 24h</dt><dd id="t2">-</dd><dt id="t3n">KL 24h</dt><dd id="t3">-</dd><dt>KL 24h (USDT)</dt><dd id="t4">-</dd></dl><div id="bnchart"></div></div>
         </div>
         <div class="ohop"><div id="dx" class="hop" aria-live="polite"><div class="tt">Đang tải chart</div></div><button id="batshort" type="button" role="switch" aria-checked="true" aria-label="Chỉ báo short"><i></i></button></div>
         <div class="hangtf"><div class="khungtg" id="tf" role="group" aria-label="Khung thời gian"></div>
@@ -490,6 +492,7 @@ function ttThe(s){                      // [mã, chữ hiển thị, thứ tự 
   if(g >= s.dinh) return ["xa","Đã vượt đỉnh cũ",1];
   return (s.vao-g)/(s.vao-s.tp) > .25 ? ["xa","Đã đi xa Entry",1] : ["gan","Còn gần Entry",0];
 }
+const nutBN = (sym,chu) => `<a class="mobn" data-bn="${esc(sym)}" href="https://www.binance.com/vi/futures/${encodeURIComponent(sym)}" target="_blank" rel="noopener" aria-label="Mở ${esc(sym)} trên Binance">${chu}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h6v6M10 2L2 10"/></svg></a>`;
 function the(s){
   const cu = s.kq!==undefined;          // thẻ trong tab Quá khứ
   const [ma, chu] = cu ? [s.kq, s.kq?"Chạm "+s.kq:"Chưa xong"] : ttThe(s), g = s.giaNay ?? s.gia;
@@ -501,6 +504,7 @@ function the(s){
   <div><small>TP</small><strong class="xanh">${mg(s.tp)}</strong><em>${pt((s.tp/s.vao-1)*100)}</em></div>
   <div><small>Lời/lỗ</small><strong>${so(Math.round(s.rr*100)/100)}:1</strong></div></div>
   ${s.mau?bieuDo(s.nen,s):`<button type="button" class="chamchart" data-mo="${esc(s.coin)}"${cu?` data-luc="${s.tBao}"`:""} aria-label="Mở chart ${esc(s.coin)}">${bieuDo(s.nen,s)}Mở chart ›</button>`}
+  ${cu||s.mau?"":nutBN(s.coin,"Mở trên Binance")}
   <p class="ghi">${xh}Đỉnh cũ ${so(s.dinh)} lúc ${gio(s.tDinh)}, giảm ${pt(s.giam).slice(1)}, hồi trong ${s.hoi} nến.${s.tang24==null?"":` 24h: ${pt(s.tang24)}.`}</p></article>`;
 }
 function veTinHieu(){
@@ -1186,11 +1190,12 @@ function veKieu(){
 }
 document.addEventListener("change", e => {if(!e.target.matches("[data-kieu]")) return; C.kieu=e.target.value; kho.ghi("cbs_kieu",C.kieu); veKieu(); ve(); veTinHieu(); veQK()});
 $("tf").onclick = e => {const k=e.target.dataset.tf; if(k) moChart(C.sym, k)};
-function tenChart(sym){$("icchart").innerHTML = icon(sym); $("tenchart").textContent = sym; $("vc").hidden = sym.length>9}
+function tenChart(sym){$("icchart").innerHTML = icon(sym); $("tenchart").textContent = sym; $("vc").hidden = sym.length>9; $("bnchart").innerHTML = nutBN(sym,"Binance")}
 $("coinchart").onclick = () => moChon(C.yeu?.sym||C.sym, k => moChart(k, C.tf));
 $("dx").onclick = e => {if(e.target.id==="tailai") moChart(C.yeu.sym, C.yeu.tf)};
 document.addEventListener("click", e => {
   try{am ??= new AudioContext(); am.resume()}catch{}
+  const bn=e.target.closest?.("[data-bn]")?.dataset.bn; if(bn) navigator.clipboard?.writeText(bn).catch(()=>{});   // app không nhảy đúng coin thì dán vào ô tìm
   const o=e.target.closest?.("[data-mo]"), s=o?.dataset.mo;
   if(s){C.denTH=+o.dataset.luc||null; const d=(Date.now()-C.denTH)/864e5; if(C.denTH && d>C.ngay-1 && C.ngay<90) C.ngay=d<29?30:90}
   if(s && T.mau && e.target.closest("#p4")){moTab(0); moMau(); scrollTo(0,0)}
