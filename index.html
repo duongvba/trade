@@ -493,7 +493,8 @@ function ttThe(s){                      // [mã, chữ hiển thị, thứ tự 
   return (s.vao-g)/(s.vao-s.tp) > .25 ? ["xa","Đã đi xa Entry",1] : ["gan","Còn gần Entry",0];
 }
 const MO_APP = matchMedia("(pointer:coarse)").matches;      // điện thoại: tên miền app. mới mở được app Binance
-const nutBN = (sym,chu) => `<a class="mobn" data-bn="${esc(sym)}" href="https://${MO_APP?"app":"www"}.binance.com/vi/futures/${encodeURIComponent(sym)}" target="_blank" rel="noopener" aria-label="Mở ${esc(sym)} trên Binance">${chu}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h6v6M10 2L2 10"/></svg></a>`;
+const linkBN = k => MO_APP ? `https://app.binance.com/vi/futures/${k}?_dp=${encodeURIComponent(btoa("/trade/trade?at=futures&symbol="+k))}` : `https://www.binance.com/vi/futures/${k}`;   // _dp: đường dẫn trong app, đã thử đúng coin trên iPhone
+const nutBN = (sym,chu) => `<a class="mobn" data-bn="${esc(sym)}" href="${linkBN(encodeURIComponent(sym))}" target="_blank" rel="noopener" aria-label="Mở ${esc(sym)} trên Binance">${chu}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h6v6M10 2L2 10"/></svg></a>`;
 function the(s){
   const cu = s.kq!==undefined;          // thẻ trong tab Quá khứ
   const [ma, chu] = cu ? [s.kq, s.kq?"Chạm "+s.kq:"Chưa xong"] : ttThe(s), g = s.giaNay ?? s.gia;
