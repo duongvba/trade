@@ -339,7 +339,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
 "use strict";
 /*LOI-BAT-DAU*/
 const M15 = 900000;
-const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5,xh:2,lo:5.5};
+const MAC_DINH = {thich:false,soCoin:100,kl:20,tang:-100,trai:10,timDinh:96,giam:5,hoiNen:5,cho:true,choNen:12,vao:75,sl:23,tp:10,rr:1.1,quet:60,phi:0.1,som:true,somPct:1.5,xh:2,lo:5.5,long:true};
 // Các cặp đỉnh cũ - đáy đủ sâu, nhìn từ nến i. Chỉ lấy từ nến trước i.
 function capDinhDay(n, i, c){
   const dau = Math.max(c.trai, i - c.timDinh), ra = [];
@@ -530,7 +530,8 @@ const TS = [
   ["sl","SL trên đỉnh (% cú giảm)",1,200],["tp","TP trên chân nến (% cú giảm)",0,80],
   ["rr","Lời/lỗ tối thiểu",0,20],["trai","Đỉnh cao hơn mấy nến trước",2,60],
   ["timDinh","Tìm đỉnh trong mấy nến",10,250],["quet","Quét mỗi (giây)",30,3600],["phi","Phí vào + ra (%)",0,2],
-  ["som","Bot Telegram báo sớm","bool"],["somPct","Báo sớm khi cách Entry (%)",0.1,10]
+  ["som","Bot Telegram báo sớm","bool"],["somPct","Báo sớm khi cách Entry (%)",0.1,10],
+  ["long","Báo Long vượt đỉnh","bool"]
 ];
 const kho = {
   doc(k, m){try{return JSON.parse(localStorage.getItem(k)) ?? m}catch{return m}},
@@ -763,7 +764,7 @@ $("chepbot").onclick = async () => {
 /* ---- Tự đồng bộ qua Apps Script của người dùng: web ghi vào ngăn "web", bot ghi thông số đang dùng vào ngăn "bot" ---- */
 const GN = {ma:kho.doc("cbs_ghep",""), hen:0, lan:0, cho:0, khac:null, nd:null, thieuBot:false};
 const MAU_LINK = /https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[\w.-]+\/)?s\/[\w-]{20,}\/exec/;
-const tachLenh = nd => Object.fromEntries(nd.split(/\s+/).slice(1).map(m => [m.slice(0,m.indexOf("=")), m.slice(m.indexOf("=")+1)]));
+const tachLenh = nd => ({long:"1", ...Object.fromEntries(nd.split(/\s+/).slice(1).map(m => [m.slice(0,m.indexOf("=")), m.slice(m.indexOf("=")+1)]))});      // bot bản cũ chưa có long thì coi như bật
 function docSU(nd){                       // danh sách setup trong tin; tin bản cũ thì coi như một setup. Sai dạng thì trả về null
   try{
     const ds=[...nd.matchAll(/\ssetup=(\S+)/g)].map(m=>m[1].split(":")), hop=(k,v)=>{const [,,a,b]=TS.find(x=>x[0]===k); return Number.isFinite(v) && (a==="chon" ? !!b[v] : a==="bool" || v>=a && v<=b)};
@@ -1091,15 +1092,15 @@ const oTS = ([k,ten,a,b]) => a==="chon"
     : a==="bool"
     ? `<label class="congtac">${ten}<input data-k="${k}" type="checkbox"${c[k]?" checked":""}></label>`
     : `<label>${ten}<input data-k="${k}" type="number" step="any" min="${a}" max="${b}" value="${c[k]}"></label>`;
-function veDongLong(){const o=$("ts").querySelector("[data-ttlong]"); if(o) o.textContent=KEO.long?"Chạy giấy: "+chuLong(KEO.long):"Chạy giấy trên bot, thông số khóa"}
+function veDongLong(){const o=$("ts").querySelector("[data-ttlong]"); if(o) o.textContent=(c.long?"Đang bật báo. ":"Đã tắt báo, vẫn ghi sổ. ")+(KEO.long?"Chạy giấy: "+chuLong(KEO.long):"Thông số khóa")}
 function veTS(){                          // mỗi bộ là một khối bấm để ẩn hiện. SU.mo: mã setup, "long", "chung" hoặc "" (đóng hết)
-  const x=suChon(), r=TS.filter(([k])=>RIENG.includes(k)), g=TS.filter(([k])=>!RIENG.includes(k));
+  const x=suChon(), r=TS.filter(([k])=>RIENG.includes(k)), g=TS.filter(([k])=>!RIENG.includes(k) && k!=="long");
   if(SU.mo && SU.mo!=="long" && SU.mo!=="chung") SU.mo=x.id;       // đang mở một setup mà chart đổi sang setup khác
   const dong=(ma,ten,phu,gat,than)=>{const mo=SU.mo===ma; return `<div class="dongsu" aria-current="${mo}"><button type="button" data-mosu="${ma}" aria-expanded="${mo}"><span>${ten}<small${ma==="long"?" data-ttlong":""}>${phu}</small></span></button>${gat}</div>${mo?`<div class="thansu">${than()}</div>`:""}`};
   $("ts").innerHTML = `<h2>Setup</h2><div class="dssu">${SU.ds.map(q=>dong(q.id, esc(q.ten)+'<span class="nhanlc">SHORT M15</span>', (q.bat?"Đang bật":"Đang tắt")+(q.id===x.id?", đang xem trên chart":""),
       `<label class="gat"><input type="checkbox" role="switch" data-bat="${q.id}"${q.bat?" checked":""} aria-label="Bật ${esc(q.ten)}"><i></i></label>`,
       ()=>`<label class="tenst">Tên<input id="tensu" type="text" maxlength="24" value="${esc(x.ten)}" autocomplete="off"></label>${r.map(oTS).join("")}${SU.ds.length>1?`<button type="button" id="xoasu">${SU.hoiXoa===x.id?`Bấm lần nữa để xóa ${esc(x.ten)}`:"Xóa setup này"}</button>`:""}`)).join("")}
-  ${dong("long", 'Long vượt đỉnh<span class="nhanlc l">LONG 1H</span>', "", "", ()=>`<dl class="bangkhoa">${KHOA_LONG.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><p class="ghi">Thông số khóa để chạy giấy, không sửa ở đây. Quá khứ: 149 lệnh, thắng 48%, chưa tính funding. Lệnh và kết quả nằm ở tab Quét coin, mục Bot báo.</p>`)}</div>
+  ${dong("long", 'Long vượt đỉnh<span class="nhanlc l">LONG 1H</span>', "", `<label class="gat"><input type="checkbox" role="switch" id="batlong"${c.long?" checked":""} aria-label="Bật báo Long vượt đỉnh"><i></i></label>`, ()=>`<dl class="bangkhoa">${KHOA_LONG.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><p class="ghi">Công tắc chỉ bật tắt tin nhắn Telegram. Khi tắt, bot vẫn âm thầm ghi sổ để không thiếu kết quả. Thông số khóa để chạy giấy, không sửa ở đây. Quá khứ: 149 lệnh, thắng 48%, chưa tính funding. Lệnh và kết quả nằm ở tab Quét coin, mục Bot báo.</p>`)}</div>
   ${suBat().length?"":'<p class="ghi lech">Chưa bật setup Short nào, bot sẽ không báo kèo Short.</p>'}
   ${SU.ds.length<SETUP_TOI_DA?'<button type="button" id="themsu">Tạo setup Short mới</button><p class="ghi">Setup mới chép số từ setup đang xem và để tắt. Sửa số, xem lại trên Chart hoặc Quá khứ rồi hãy bật.</p>':`<p class="ghi">Đã đủ ${SETUP_TOI_DA} setup.</p>`}
   <div class="dssu">${dong("chung", "Dùng chung cho các setup Short", "Lỗ tối đa, số coin quét, khối lượng, báo sớm", "", ()=>g.map(oTS).join("")+`<label>Trượt giá vào + ra (%)<input id="otruot" type="number" inputmode="decimal" min="0" max="5" step="any" value="${TRUOT}"></label><p class="ghi">Trượt giá chỉ dùng để tính kết quả ở mục Bot báo trên web, không đổi cách bot báo kèo.</p>`)}</div>`;
@@ -1110,6 +1111,7 @@ function doiSU(){luuTS(); veTS(); veNguon(); tinh(); veDau()}
 $("ts").onchange = e => {
   const o=e.target, k=o.dataset.k;
   if(o.dataset.bat){SU.ds.find(x=>x.id===o.dataset.bat).bat=o.checked; doiSU(); $("ts").querySelector(`[data-bat="${o.dataset.bat}"]`)?.focus(); return}
+  if(o.id==="batlong"){c.long=o.checked; luuTS(); veNguon(); veDongLong(); return}
   if(o.id==="tensu"){const x=suChon(); x.ten=tenMoi(o.value,x.id)||x.ten; doiSU(); return}
   if(o.id==="otruot"){
     if(o.value==="" || !o.checkValidity()){o.value=TRUOT; return}
@@ -1143,7 +1145,7 @@ document.addEventListener("click", e => {
   const b=e.target.closest("[data-su]"); if(!b || b.dataset.su===SU.chon) return;
   chonSU(b.dataset.su); tinh(); if(!$("p2").hidden) xemQK();
 });
-$("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich}; doiSU()};
+$("macdinh").onclick = () => {c={...MAC_DINH,thich:c.thich,long:c.long}; doiSU()};
 /* ---- Thị trường ---- */
 const PHO_BIEN = new Map("BTC ETH BNB SOL XRP DOGE ADA TRX HYPE LINK SUI AVAX TON XLM BCH HBAR LTC 1000SHIB DOT UNI 1000PEPE AAVE NEAR ZEC XMR TAO APT ARB OP ENA ONDO WLD ICP ETC ATOM FIL INJ POL TRUMP 1000BONK WIF".split(" ").map((k,i)=>[k+"USDT",i]));   // xếp theo độ quen thuộc, coin nào Binance không có thì tự ẩn
 const LOAI = {thich:"Yêu thích", pho:"Phổ biến", tang:"Tăng giá", giam:"Giảm giá", kl:"KL 24h", moi:"Mới", tradfi:"TradFi"};
