@@ -198,7 +198,6 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
 .nhanlc{display:inline-block;margin-left:7px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;vertical-align:1px;background:color-mix(in srgb,var(--giam) 14%,transparent);color:var(--giam)}.nhanlc.l{background:color-mix(in srgb,var(--tang) 16%,transparent);color:var(--tang)}
 #dxl{margin-top:8px;background:var(--o);border-radius:8px;padding:10px 14px}#dxl .nhanlc{margin:0 7px 0 0}#dxl b{font-size:15px}#dxl .ghi{margin-top:3px}#dxl .muc{margin:8px 0 0}
 .bangkhoa{margin:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 12px;font-size:14px}.bangkhoa dt,.bangkhoa dd{margin:0;padding:8px 0;border-top:1px solid var(--vien)}.bangkhoa dt{color:var(--phu)}.bangkhoa dd{font-weight:600}.bangkhoa dt:first-of-type,.bangkhoa dd:first-of-type{border-top:0}
-#khulong{margin-bottom:14px;border:1px solid var(--vien);border-radius:10px;padding:12px 14px}#khulong summary{min-height:0}#khulong summary small{display:block;font-weight:400;font-size:13px;color:var(--phu);margin-top:3px}#khulong .hop{padding:12px 0 0;border:0;border-top:1px solid var(--vien);border-radius:0}#khulong .hop+.hop{margin-top:14px}
 .gat i{position:absolute;top:11px;left:8px;width:44px;height:26px;border-radius:13px;background:var(--phu);pointer-events:none}.gat i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--nen);transition:transform .15s}
 .gat input:checked+i{background:var(--tang)}.gat input:checked+i::after{transform:translateX(18px)}.gat input:focus-visible+i{outline:2px solid var(--muc);outline-offset:2px}
 #ts label.tenst{grid-template-columns:auto minmax(0,1fr)}
@@ -300,7 +299,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
       </section>
       <section id="p1" hidden>
         <div class="doi2" id="cheqet" role="group" aria-label="Nguồn tín hiệu"><button type="button" data-p1="bot">Bot báo</button><button type="button" data-p1="quet">Tự quét</button></div>
-        <div id="khubot"><details id="khulong" hidden><summary><span id="dongl"></span></summary><div id="ndlong"></div></details><div id="winkeo"></div><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
+        <div id="khubot"><div id="winkeo"></div><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
         <div id="khuquet"><div class="loaitt" id="nguon" role="group" aria-label="Nguồn coin để quét"></div>
         <div class="hangkieu"><span id="demth"></span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div id="tinhieu" class="ds"></div>
@@ -1000,19 +999,12 @@ function docLong(nd){
 }
 function theLong(o){
   const mo=o.tt==="keo", g=KEO.gia.get(o.c);
-  return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${mo?"":o.r>0?"TP":"SL"}">${LONG_TT[o.tt]}${mo?"":` ${o.r>0?"+":""}${o.r.toLocaleString("vi-VN",{maximumFractionDigits:2})}R`}</span></div>
-  <p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`vào ${baoLau(o.b)}, giữ tới ${gio(o.b+72*3600e3)}`:`Vào ${gio(o.b)}, xong ${gio(o.x)}`}</span></p>
+  return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${mo?"":o.r>0?"TP":"SL"}">${LONG_TT[o.tt]}${mo?"":" "+pt(o.r*(1-o.s/o.v)*100)}</span></div>
+  <p class="ghi tensu">Long vượt đỉnh<span class="nhanlc l">LONG 1H</span></p><p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`vào ${baoLau(o.b)}, giữ tới ${gio(o.b+72*3600e3)}`:`Vào ${gio(o.b)}, xong ${gio(o.x)}`}</span></p>
   <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div>${c.lo>0?`<div><small>Giá trị lệnh</small><strong>${so(Math.round(c.lo/(1-o.s/o.v)))}U</strong><em>lỗ ~${so(c.lo)}U</em></div>`:""}</div>
   <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
 }
 const KHOA_LONG = [["Khung nến","1 giờ, chỉ xét nến đã đóng"],["Pump","Tăng từ 100% trong 48 giờ"],["Rơi gấp","Giảm từ 10%, trong 12 giờ sau đỉnh"],["Giữ hỗ trợ","Đáy không thấp hơn EMA20 quá 2%"],["Vào Long","Trong 6 giờ kể từ đáy, nến đóng bằng hoặc trên đỉnh cũ"],["SL","Dưới đáy nhịp rơi 0,5%"],["TP","Gấp 2 lần khoảng cách SL"],["Giữ tối đa","72 giờ"],["Khối lượng 24h","Từ 5 triệu USDT"]];
-const chuLong = l => l ? `${l.mo} đang mở, ${l.n ? `xong ${l.n}, thắng ${Math.round(l.w/l.n*100)}%, ${l.R>0?"+":""}${l.R.toLocaleString("vi-VN",{maximumFractionDigits:1})}R` : "chưa có lệnh nào xong"}` : "";
-function veLong(){
-  const l=KEO.long; $("khulong").hidden=!GN.ma||!KEO.ds; if($("khulong").hidden) return;
-  $("dongl").innerHTML=`Long vượt đỉnh<span class="nhanlc l">LONG 1H</span><small>${l?"Chạy giấy: "+chuLong(l):"Bot trên laptop chưa gửi phần này"}</small>`;
-  $("ndlong").innerHTML=!l?'<p class="ghi">Mở bot trên laptop, khoảng một phút sau là có.</p>':`${l.ds.length?[...l.ds].sort((a,b)=>(b.tt==="keo")-(a.tt==="keo")||b.b-a.b).map(theLong).join(""):'<p class="ghi">Chưa có tín hiệu nào. Trung bình khoảng 7 tín hiệu mỗi tháng.</p>'}
-  <p class="ghi">${l.luc?`Quét gần nhất ${gio(l.luc)}. `:""}Kết quả đã trừ phí và funding. Đang kiểm chứng, chưa nên vào tiền thật.</p>`;
-}
 function theKeo(o){
   const mo=o.tt==="som"||o.tt==="keo", g=KEO.gia.get(o.c), lai=o.tt==="TP"||o.tt==="SL"?laiKeo(o)*100:null;
   return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${o.tt==="keo"?"gan":o.tt}">${TTKEO[o.tt]}${lai===null?"":" "+pt(lai)}</span></div>
@@ -1048,17 +1040,16 @@ function veKeo(){
   const bot=xemBot(); $("khubot").hidden=!bot; $("khuquet").hidden=bot;
   document.querySelectorAll("[data-p1]").forEach(o=>o.setAttribute("aria-pressed",(o.dataset.p1==="bot")===bot));
   if(!bot) return;
-  veLong();
-  const tat=KEO.ds||[], ds=tat.filter(o=>!o.im), n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
+  const tat=KEO.ds||[], long=KEO.long?.ds||[], ds=[...tat.filter(o=>!o.im),...long.map(o=>({...o,long:true}))], n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
   $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất, ${n("som")+n("keo")} đang mở` : "");
   const {n:xong,w,R,U}=tkBot();
   $("winkeo").innerHTML = !GN.ma||!xong ? "" : `<div class="hop"><div class="tk"><div><small>Tỷ lệ thắng</small><strong>${Math.round(w/xong*100)}%</strong></div><div><small>Chạm TP / SL</small><strong>${w} / ${xong-w}</strong></div>
     <div><small>Tổng sau phí, trượt giá</small>${dau(R,"R")}</div>${c.lo>0?`<div><small>Nếu mỗi kèo lỗ tối đa ${so(c.lo)}U</small>${dau(U,"U")}</div>`:""}</div>
-    <p class="ghi">Chỉ tính kèo bot đã nhắn và đã chạm TP hoặc SL. Đã trừ phí ${so(c.phi)}% và trượt giá ${so(TRUOT)}% mỗi kèo, chưa tính funding.${xong<50?` Mới ${xong} kèo, chưa đủ để kết luận.`:""}</p></div>`;
+    <p class="ghi">Chỉ tính kèo Short bot đã nhắn và đã chạm TP hoặc SL. Đã trừ phí ${so(c.phi)}% và trượt giá ${so(TRUOT)}% mỗi kèo, chưa tính funding.${xong<50?` Mới ${xong} kèo, chưa đủ để kết luận.`:""}</p></div>`;
   const ma=[...new Set([...suBat().map(q=>q.id),...tat.map(o=>o.st)])];
-  if(ma.length>1 && xong) $("winkeo").innerHTML += `<table class="ss"><tr><th>Từng setup</th><th>Kèo</th><th>Thắng</th><th>Tổng</th></tr>${ma.map(k=>{
-    const y=tkBot(k); return `<tr><td>${esc(tenSU(k))}</td><td>${y.n}</td><td>${y.n?Math.round(y.w/y.n*100)+"%":"-"}</td><td>${y.n?dau(y.R,"R"):"-"}</td></tr>`}).join("")}</table><p class="ghi">Bảng này tính cả kèo khớp cùng cú giảm mà bot không nhắn lần nữa, nên cộng lại có thể nhiều hơn số trên.</p>`;
-  $("dskeo").innerHTML = ds.length ? [...ds].sort((a,b)=>mo(b)-mo(a)||b.b-a.b).map(theKeo).join("") :
+  const l=KEO.long, hang=(ten,y)=>`<tr><td>${ten}</td><td>${y.n}</td><td>${y.n?Math.round(y.w/y.n*100)+"%":"-"}</td><td>${y.n?dau(y.R,"R"):"-"}</td></tr>`;
+  if(GN.ma && KEO.ds && (l || ma.length>1 && xong)) $("winkeo").innerHTML += `<table class="ss"><tr><th>Từng setup</th><th>Kèo</th><th>Thắng</th><th>Tổng</th></tr>${ma.map(k=>hang(esc(tenSU(k)),tkBot(k))).join("")}${l?hang("Long vượt đỉnh <small>(chạy giấy)</small>",l):""}</table><p class="ghi">Bảng này tính cả kèo khớp cùng cú giảm mà bot không nhắn lần nữa, nên cộng lại có thể nhiều hơn số trên.${l?" Long đã trừ thêm funding.":""}</p>`;
+  $("dskeo").innerHTML = ds.length ? [...ds].sort((a,b)=>mo(b)-mo(a)||b.b-a.b).map(o=>o.long?theLong(o):theKeo(o)).join("") :
     `<div class="trong">${!GN.ma ? `Chưa ghép nối với bot.<br>Chép link Apps Script rồi bấm nút dưới, một lần là xong.</div><div class="danlink"><button type="button" class="chinh" data-dan>Dán link Apps Script</button><input id="oma2" inputmode="url" placeholder="Hoặc dán link vào đây" aria-label="Link Apps Script" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="ghi" id="loidan" role="status"></p>` : KEO.loi ? "Chưa tải được kèo." : KEO.ds===null ? "Đang tải" : "Chưa có kèo nào.<br>Bot nhắn kèo qua Telegram là hiện ở đây."}</div>`;
 }
 async function taiKeo(){
