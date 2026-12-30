@@ -190,8 +190,13 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
 .hangsu{padding:2px 0}.hangsu button{min-height:32px}.hangsu[hidden]{display:none}
 #ts h2{margin:20px 0 6px}#ts h2:first-child{margin-top:4px}
 .dongsu{display:flex;align-items:center;gap:8px;border-top:1px solid var(--vien)}.dongsu[aria-current=true]{background:var(--o)}
-.dongsu>button{flex:1;min-width:0;min-height:52px;border:0;border-radius:0;background:none;text-align:left;padding:6px 8px;overflow-wrap:anywhere}.dongsu small{display:block;color:var(--phu);font-weight:400;font-size:12px}
+.dongsu>button{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:52px;border:0;border-radius:0;background:none;text-align:left;padding:6px 8px;overflow-wrap:anywhere}.dongsu small{display:block;color:var(--phu);font-weight:400;font-size:12px}
 #ts .gat{flex:none;position:relative;display:block;width:60px;height:48px;margin:0;padding:0;border:0}.gat input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.dongsu>button>span{flex:1;min-width:0}.dongsu>button::before{content:"";flex:none;width:7px;height:7px;margin:0 3px;border:solid var(--phu);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}.dongsu>button[aria-expanded=true]::before{transform:rotate(45deg)}
+.thansu{padding:4px 8px 16px;background:var(--o)}.thansu input:not([type=checkbox]),.thansu select{background:var(--nen)!important}.thansu #xoasu{margin-top:12px}.dssu{border-bottom:1px solid var(--vien);margin-bottom:12px}
+.nhanlc{display:inline-block;margin-left:7px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;vertical-align:1px;background:color-mix(in srgb,var(--giam) 14%,transparent);color:var(--giam)}.nhanlc.l{background:color-mix(in srgb,var(--tang) 16%,transparent);color:var(--tang)}
+.bangkhoa{margin:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 12px;font-size:14px}.bangkhoa dt,.bangkhoa dd{margin:0;padding:8px 0;border-top:1px solid var(--vien)}.bangkhoa dt{color:var(--phu)}.bangkhoa dd{font-weight:600}.bangkhoa dt:first-of-type,.bangkhoa dd:first-of-type{border-top:0}
+#khulong{margin-bottom:14px;border:1px solid var(--vien);border-radius:10px;padding:12px 14px}#khulong summary{min-height:0}#khulong summary small{display:block;font-weight:400;font-size:13px;color:var(--phu);margin-top:3px}#khulong .hop{padding:12px 0 0;border:0;border-top:1px solid var(--vien);border-radius:0}#khulong .hop+.hop{margin-top:14px}
 .gat i{position:absolute;top:11px;left:8px;width:44px;height:26px;border-radius:13px;background:var(--phu);pointer-events:none}.gat i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--nen);transition:transform .15s}
 .gat input:checked+i{background:var(--tang)}.gat input:checked+i::after{transform:translateX(18px)}.gat input:focus-visible+i{outline:2px solid var(--muc);outline-offset:2px}
 #ts label.tenst{grid-template-columns:auto minmax(0,1fr)}
@@ -292,7 +297,7 @@ label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:
       </section>
       <section id="p1" hidden>
         <div class="doi2" id="cheqet" role="group" aria-label="Nguồn tín hiệu"><button type="button" data-p1="bot">Bot báo</button><button type="button" data-p1="quet">Tự quét</button></div>
-        <div id="khubot"><div id="winkeo"></div><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
+        <div id="khubot"><details id="khulong" hidden><summary><span id="dongl"></span></summary><div id="ndlong"></div></details><div id="winkeo"></div><p class="ghi" id="ttkeo" role="status"></p><div id="dskeo" class="ds"></div></div>
         <div id="khuquet"><div class="loaitt" id="nguon" role="group" aria-label="Nguồn coin để quét"></div>
         <div class="hangkieu"><span id="demth"></span><div class="chonkieu"><span class="ickieu"></span><span class="tenkieu"></span><select data-kieu aria-label="Kiểu chart"><option value="nen">Nến xanh đỏ</option><option value="xam">Nến một màu</option><option value="duong">Đường</option><option value="vung">Vùng</option></select></div></div>
         <div id="tinhieu" class="ds"></div>
@@ -931,6 +936,35 @@ function docKeo(nd){                      // chỉ nhận đúng dạng, dòng l
     const [c0,tt,b,v,sl,t,d0,x,n,st="1",im]=d.split(","), o={c:c0,tt,b:b*1e3,v:+v,s:+sl,t:+t,d:+d0,x:x*1e3,n,st,im:im==="1"};
     return /^[\p{L}\p{N}]{1,25}USDT$/u.test(c0) && TTKEO[tt] && [o.b,o.v,o.s,o.t,o.d].every(z=>z>0) ? o : null}).filter(Boolean);
 }
+/* Long chạy giấy (long_pump.py): bot gửi kèm trong cùng ngăn, mỗi dòng bắt đầu bằng # */
+const LONG_TT = {keo:"Đang chạy", TP:"Chạm TP", SL:"Chạm SL", HET:"Hết 72 giờ"};
+function docLong(nd){
+  const kq={ds:[], n:0, w:0, R:0, mo:0, luc:0}; let co=false;
+  for(const d of nd.replace(/^\/keo /,"").split(";")){
+    const a=d.split(",");
+    if(a[0]==="#T"){const [n,w,R,mo,luc]=a.slice(1).map(Number); if([n,w,R,mo,luc].every(Number.isFinite)){Object.assign(kq,{n,w,R,mo,luc:luc*1e3}); co=true}}
+    if(a[0]==="#L"){
+      const [,c0,tt,b,v,sl,t,x,r]=a, o={c:c0,tt,b:b*1e3,v:+v,s:+sl,t:+t,x:x*1e3,r:+r};
+      if(/^[\p{L}\p{N}]{1,25}USDT$/u.test(c0) && LONG_TT[tt] && [o.b,o.v,o.s,o.t].every(z=>z>0) && Number.isFinite(o.r)) kq.ds.push(o);
+    }
+  }
+  return co ? kq : null;
+}
+function theLong(o){
+  const mo=o.tt==="keo", g=KEO.gia.get(o.c);
+  return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${mo?"":o.r>0?"TP":"SL"}">${LONG_TT[o.tt]}${mo?"":` ${o.r>0?"+":""}${o.r.toLocaleString("vi-VN",{maximumFractionDigits:2})}R`}</span></div>
+  <p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`vào ${baoLau(o.b)}, giữ tới ${gio(o.b+72*3600e3)}`:`Vào ${gio(o.b)}, xong ${gio(o.x)}`}</span></p>
+  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div>${c.lo>0?`<div><small>Giá trị lệnh</small><strong>${so(Math.round(c.lo/(1-o.s/o.v)))}U</strong><em>lỗ ~${so(c.lo)}U</em></div>`:""}</div>
+  <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
+}
+const KHOA_LONG = [["Khung nến","1 giờ, chỉ xét nến đã đóng"],["Pump","Tăng từ 100% trong 48 giờ"],["Rơi gấp","Giảm từ 10%, trong 12 giờ sau đỉnh"],["Giữ hỗ trợ","Đáy không thấp hơn EMA20 quá 2%"],["Vào Long","Trong 6 giờ kể từ đáy, nến đóng bằng hoặc trên đỉnh cũ"],["SL","Dưới đáy nhịp rơi 0,5%"],["TP","Gấp 2 lần khoảng cách SL"],["Giữ tối đa","72 giờ"],["Khối lượng 24h","Từ 5 triệu USDT"]];
+const chuLong = l => l ? `${l.mo} đang mở, ${l.n ? `xong ${l.n}, thắng ${Math.round(l.w/l.n*100)}%, ${l.R>0?"+":""}${l.R.toLocaleString("vi-VN",{maximumFractionDigits:1})}R` : "chưa có lệnh nào xong"}` : "";
+function veLong(){
+  const l=KEO.long; $("khulong").hidden=!GN.ma||!KEO.ds; if($("khulong").hidden) return;
+  $("dongl").innerHTML=`Long vượt đỉnh<span class="nhanlc l">LONG 1H</span><small>${l?"Chạy giấy: "+chuLong(l):"Bot trên laptop chưa gửi phần này"}</small>`;
+  $("ndlong").innerHTML=!l?'<p class="ghi">Mở bot trên laptop, khoảng một phút sau là có.</p>':`${l.ds.length?[...l.ds].sort((a,b)=>(b.tt==="keo")-(a.tt==="keo")||b.b-a.b).map(theLong).join(""):'<p class="ghi">Chưa có tín hiệu nào. Trung bình khoảng 7 tín hiệu mỗi tháng.</p>'}
+  <p class="ghi">${l.luc?`Quét gần nhất ${gio(l.luc)}. `:""}Kết quả đã trừ phí và funding. Đang kiểm chứng, chưa nên vào tiền thật.</p>`;
+}
 function theKeo(o){
   const mo=o.tt==="som"||o.tt==="keo", g=KEO.gia.get(o.c), lai=o.tt==="TP"?(1-o.t/o.v)*100:o.tt==="SL"?(1-o.s/o.v)*100:null;
   return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${o.tt==="keo"?"gan":o.tt}">${TTKEO[o.tt]}${lai===null?"":" "+pt(lai)}</span></div>
@@ -953,6 +987,7 @@ function veKeo(){
   const bot=xemBot(); $("khubot").hidden=!bot; $("khuquet").hidden=bot;
   document.querySelectorAll("[data-p1]").forEach(o=>o.setAttribute("aria-pressed",(o.dataset.p1==="bot")===bot));
   if(!bot) return;
+  veLong();
   const tat=KEO.ds||[], ds=tat.filter(o=>!o.im), n=k=>ds.filter(o=>o.tt===k).length, mo=o=>o.tt==="som"||o.tt==="keo";
   $("ttkeo").textContent = KEO.loi || (ds.length ? `${ds.length} kèo gần nhất, ${n("som")+n("keo")} đang mở` : "");
   const {x,w,R,U}=tkKeo(ds);
@@ -971,12 +1006,12 @@ async function taiKeo(){
   if(xem) veKeo(); if(!GN.ma || document.hidden) return;
   try{
     const tin=await khoChung("keo"); if(lan!==KEO.lan) return;
-    KEO.ds = tin ? docKeo(tin.nd) : []; KEO.loi="";
-    const can=new Set(KEO.ds.filter(o=>o.tt==="som"||o.tt==="keo").map(o=>o.c));
+    KEO.ds = tin ? docKeo(tin.nd) : []; KEO.long = tin ? docLong(tin.nd) : null; KEO.loi="";
+    const can=new Set([...KEO.ds,...KEO.long?.ds??[]].filter(o=>o.tt==="som"||o.tt==="keo").map(o=>o.c));
     if(xem && can.size) try{for(const x of await goi("ticker/price")) if(can.has(x.symbol)) KEO.gia.set(x.symbol,+x.price)}catch{}
     if(lan!==KEO.lan) return;
   }catch{if(lan!==KEO.lan) return; KEO.loi="Chưa kết nối được với bot, đang thử lại."}
-  veDau(); if(xem) veKeo(); KEO.hen=setTimeout(taiKeo, xem?20000:60000);
+  veDau(); veDongLong(); if(xem) veKeo(); KEO.hen=setTimeout(taiKeo, xem?20000:60000);
 }
 async function danLink(chu){
   if(chu===undefined) try{chu=await navigator.clipboard.readText()}catch{$("oma2").focus(); $("loidan").textContent="iPhone chưa cho đọc bộ nhớ tạm. Bấm giữ vào ô trên rồi chọn Dán."; return}
@@ -1012,15 +1047,20 @@ const oTS = ([k,ten,a,b]) => a==="chon"
     : a==="bool"
     ? `<label class="congtac">${ten}<input data-k="${k}" type="checkbox"${c[k]?" checked":""}></label>`
     : `<label>${ten}<input data-k="${k}" type="number" step="any" min="${a}" max="${b}" value="${c[k]}"></label>`;
-function veTS(){
+function veDongLong(){const o=$("ts").querySelector("[data-ttlong]"); if(o) o.textContent=KEO.long?"Chạy giấy: "+chuLong(KEO.long):"Chạy giấy trên bot, thông số khóa"}
+function veTS(){                          // mỗi bộ là một khối bấm để ẩn hiện. SU.mo: mã setup, "long", "chung" hoặc "" (đóng hết)
   const x=suChon(), r=TS.filter(([k])=>RIENG.includes(k)), g=TS.filter(([k])=>!RIENG.includes(k));
-  $("ts").innerHTML = `<h2>Setup</h2><div class="dssu">${SU.ds.map(q=>`<div class="dongsu" aria-current="${q.id===x.id}"><button type="button" data-su="${q.id}">${esc(q.ten)}<small>${q.id===x.id?"Đang chỉnh bên dưới":"Bấm để xem và chỉnh"}</small></button><label class="gat"><input type="checkbox" role="switch" data-bat="${q.id}"${q.bat?" checked":""} aria-label="Bật ${esc(q.ten)}"><i></i></label></div>`).join("")}</div>
-  ${suBat().length?"":'<p class="ghi lech">Chưa bật setup nào, bot sẽ không báo kèo.</p>'}
-  ${SU.ds.length<SETUP_TOI_DA?'<button type="button" id="themsu">Tạo setup mới</button><p class="ghi">Setup mới chép số từ setup đang chỉnh và để tắt. Sửa số, xem lại trên Chart hoặc Quá khứ rồi hãy bật.</p>':`<p class="ghi">Đã đủ ${SETUP_TOI_DA} setup.</p>`}
-  <h2>Số của setup: ${esc(x.ten)}</h2><label class="tenst">Tên<input id="tensu" type="text" maxlength="24" value="${esc(x.ten)}" autocomplete="off"></label>${r.map(oTS).join("")}
-  ${SU.ds.length>1?`<button type="button" id="xoasu">${SU.hoiXoa===x.id?`Bấm lần nữa để xóa ${esc(x.ten)}`:"Xóa setup này"}</button>`:""}
-  <h2>Dùng chung cho mọi setup</h2>${g.map(oTS).join("")}`;
-  veChonSU();
+  if(SU.mo && SU.mo!=="long" && SU.mo!=="chung") SU.mo=x.id;       // đang mở một setup mà chart đổi sang setup khác
+  const dong=(ma,ten,phu,gat,than)=>{const mo=SU.mo===ma; return `<div class="dongsu" aria-current="${mo}"><button type="button" data-mosu="${ma}" aria-expanded="${mo}"><span>${ten}<small${ma==="long"?" data-ttlong":""}>${phu}</small></span></button>${gat}</div>${mo?`<div class="thansu">${than()}</div>`:""}`};
+  $("ts").innerHTML = `<h2>Setup</h2><div class="dssu">${SU.ds.map(q=>dong(q.id, esc(q.ten)+'<span class="nhanlc">SHORT M15</span>', (q.bat?"Đang bật":"Đang tắt")+(q.id===x.id?", đang xem trên chart":""),
+      `<label class="gat"><input type="checkbox" role="switch" data-bat="${q.id}"${q.bat?" checked":""} aria-label="Bật ${esc(q.ten)}"><i></i></label>`,
+      ()=>`<label class="tenst">Tên<input id="tensu" type="text" maxlength="24" value="${esc(x.ten)}" autocomplete="off"></label>${r.map(oTS).join("")}${SU.ds.length>1?`<button type="button" id="xoasu">${SU.hoiXoa===x.id?`Bấm lần nữa để xóa ${esc(x.ten)}`:"Xóa setup này"}</button>`:""}`)).join("")}
+  ${dong("long", 'Long vượt đỉnh<span class="nhanlc l">LONG 1H</span>', "", "", ()=>`<dl class="bangkhoa">${KHOA_LONG.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><p class="ghi">Thông số khóa để chạy giấy, không sửa ở đây. Quá khứ: 149 lệnh, thắng 48%, chưa tính funding. Lệnh và kết quả nằm ở tab Quét coin, mục Bot báo.</p>`)}</div>
+  ${suBat().length?"":'<p class="ghi lech">Chưa bật setup Short nào, bot sẽ không báo kèo Short.</p>'}
+  ${SU.ds.length<SETUP_TOI_DA?'<button type="button" id="themsu">Tạo setup Short mới</button><p class="ghi">Setup mới chép số từ setup đang xem và để tắt. Sửa số, xem lại trên Chart hoặc Quá khứ rồi hãy bật.</p>':`<p class="ghi">Đã đủ ${SETUP_TOI_DA} setup.</p>`}
+  <div class="dssu">${dong("chung", "Dùng chung cho các setup Short", "Lỗ tối đa, số coin quét, khối lượng, báo sớm", "", ()=>g.map(oTS).join(""))}</div>`;
+  $("macdinh").textContent=`Đặt ${x.ten} và phần dùng chung về mặc định`;
+  veDongLong(); veChonSU();
 }
 function doiSU(){luuTS(); veTS(); veNguon(); tinh(); veDau()}
 $("ts").onchange = e => {
@@ -1036,13 +1076,19 @@ $("ts").onchange = e => {
   luuTS(); veNguon(); tinh(); veDau();
 };
 $("ts").onclick = e => {
+  const m=e.target.closest("[data-mosu]")?.dataset.mosu;
+  if(m){
+    SU.mo = SU.mo===m ? "" : m; SU.hoiXoa="";
+    if(SU.mo && SU.mo!=="long" && SU.mo!=="chung" && m!==SU.chon){chonSU(m); tinh(); if(!$("p2").hidden) xemQK()} else veTS();
+    $("ts").querySelector(`[data-mosu="${m}"]`)?.focus({preventScroll:true}); return;
+  }
   if(e.target.id==="themsu"){
     const x=suChon(); let id; do id=Math.random().toString(36).slice(2,7)+"x"; while(SU.ds.some(q=>q.id===id));
-    SU.ds.push({id, ten:tenMoi("Setup "+(SU.ds.length+1)), bat:false, p:{...x.p}}); SU.chon=id; SU.hoiXoa=""; doiSU(); $("tensu").focus(); $("tensu").select();
+    SU.ds.push({id, ten:tenMoi("Setup "+(SU.ds.length+1)), bat:false, p:{...x.p}}); SU.chon=SU.mo=id; SU.hoiXoa=""; doiSU(); $("tensu").focus(); $("tensu").select();
   }
   if(e.target.id==="xoasu"){
     if(SU.hoiXoa!==SU.chon){SU.hoiXoa=SU.chon; veTS(); $("xoasu").focus(); return}
-    SU.ds=SU.ds.filter(x=>x.id!==SU.chon); SU.hoiXoa=""; SU.chon=SU.ds[0].id; Object.assign(c,SU.ds[0].p); doiSU();
+    SU.ds=SU.ds.filter(x=>x.id!==SU.chon); SU.hoiXoa=""; SU.chon=SU.ds[0].id; SU.mo=""; Object.assign(c,SU.ds[0].p); doiSU();
   }
 };
 document.addEventListener("click", e => {
