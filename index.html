@@ -107,7 +107,7 @@ details[open] summary{margin-bottom:12px}
 #nen{width:44px;padding:0!important;flex:none}#nen svg{width:21px;height:21px;margin:auto}
 .oche,.ohop{position:relative}
 label.chonts{grid-template-columns:minmax(0,1fr) auto}.chonts select{min-height:42px;padding:0 10px;border:1px solid var(--vien);border-radius:8px;background:var(--o);color:var(--muc);font:inherit;font-size:16px}
-.tienlenh{margin:8px 0 0!important}.tienlenh.duoi{margin:-3px 0 11px!important}.tienlenh b{color:var(--muc);font-weight:600}
+.tienlenh{margin:8px 0 0!important}.tienlenh.duoi{margin:-3px 0 11px!important}.tienlenh b{color:var(--muc);font-weight:600}.tienlenh strong{font-weight:600}.tienlenh .xanh{color:var(--tang)}.tienlenh .do{color:var(--giam)}
 .ss{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.ss th{font-weight:500;color:var(--phu);text-align:right;padding:5px 4px}.ss td{text-align:right;padding:8px 4px;border-top:1px solid var(--vien)}
 .ss th:first-child,.ss td:first-child{text-align:left}.ss .dung td,.ss .xem td{font-weight:700}.ss .xem td:first-child::after{content:" (đang xem)";font-weight:400;color:var(--phu)}.ss .dung td:first-child::after{content:" (đang dùng)";font-weight:400;color:var(--phu)}
 .congtac input{width:24px;height:24px;min-height:0;justify-self:end;accent-color:var(--tang)}
@@ -1001,15 +1001,19 @@ function theLong(o){
   const mo=o.tt==="keo", g=KEO.gia.get(o.c);
   return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${mo?"":o.r>0?"TP":"SL"}">${LONG_TT[o.tt]}${mo?"":" "+pt(o.r*(1-o.s/o.v)*100)}</span></div>
   <p class="ghi tensu">Long vượt đỉnh<span class="nhanlc l">LONG 1H</span></p><p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`vào ${baoLau(o.b)}, giữ tới ${gio(o.b+72*3600e3)}`:`Vào ${gio(o.b)}, xong ${gio(o.x)}`}</span></p>
-  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div>${c.lo>0?`<div><small>Giá trị lệnh</small><strong>${so(Math.round(c.lo/(1-o.s/o.v)))}U</strong><em>lỗ ~${so(c.lo)}U</em></div>`:""}</div>
+  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div>${c.lo>0?`<div><small>Giá trị lệnh</small><strong>${so(Math.round(c.lo/(1-o.s/o.v)))}U</strong><em>${mo?`lỗ ~${so(c.lo)}U`:dau(o.r*c.lo,"U")}</em></div>`:""}</div>
   <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
 }
 const KHOA_LONG = [["Khung nến","1 giờ, chỉ xét nến đã đóng"],["Pump","Tăng từ 100% trong 48 giờ"],["Rơi gấp","Giảm từ 10%, trong 12 giờ sau đỉnh"],["Giữ hỗ trợ","Đáy không thấp hơn EMA20 quá 2%"],["Vào Long","Trong 6 giờ kể từ đáy, nến đóng bằng hoặc trên đỉnh cũ"],["SL","Dưới đáy nhịp rơi 0,5%"],["TP","Gấp 2 lần khoảng cách SL"],["Giữ tối đa","72 giờ"],["Khối lượng 24h","Từ 5 triệu USDT"]];
+function ketLenh(o){                       // kèo đã chạm TP hoặc SL: lãi lỗ theo đúng giá trị lệnh bot gợi ý, khớp cách cộng của tkKeo
+  const von=c.lo/(o.s/o.v-1+c.phi/100), u=laiKeo(o)*von;
+  return c.lo>0 && von>0 ? `<p class="ghi tienlenh duoi">Giá trị lệnh <b>${so(Math.max(1,Math.floor(von)))}U</b>: ${u<0?"lỗ":"lãi"} <strong class="${u<0?"do":"xanh"}">${Math.abs(u).toLocaleString("vi-VN",{maximumFractionDigits:1})}U</strong> sau phí, trượt giá</p>` : "";
+}
 function theKeo(o){
   const mo=o.tt==="som"||o.tt==="keo", g=KEO.gia.get(o.c), lai=o.tt==="TP"||o.tt==="SL"?laiKeo(o)*100:null;
   return `<article class="hop the keo ${mo?"":"xong"}"><div class="dau"><b class="ten">${icon(o.c)}<span>${esc(o.c)}</span></b><span class="nhantt ${o.tt==="keo"?"gan":o.tt}">${TTKEO[o.tt]}${lai===null?"":" "+pt(lai)}</span></div>
   <p class="ghi tensu">${esc(tenSU(o.st))}</p><p class="giatt">${mo&&g?`Giá <b>${so(g)}</b> (${pt((g/o.v-1)*100,2)} so với Entry) `:""}<span>${mo?`báo ${baoLau(o.b)}`:`Báo ${gio(o.b)}${o.x?`, xong ${gio(o.x)}`:""}`}</span></p>
-  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>${mo?tienLenh(o.v,o.s,o.t).replace("tienlenh","tienlenh duoi"):""}
+  <div class="muc"><div><small>Entry</small><strong>${mg(o.v)}</strong><em>&nbsp;</em></div><div><small>SL</small><strong class="do">${mg(o.s)}</strong><em>${pt((o.s/o.v-1)*100)}</em></div><div><small>TP</small><strong class="xanh">${mg(o.t)}</strong><em>${pt((o.t/o.v-1)*100)}</em></div><div><small>Đỉnh cũ</small><strong>${mg(o.d)}</strong><em>${o.n==="1"?"Ngược trend":o.n==="0"?"Thuận trend":"&nbsp;"}</em></div></div>${mo?tienLenh(o.v,o.s,o.t).replace("tienlenh","tienlenh duoi"):lai===null?"":ketLenh(o)}
   <div class="hai"><button type="button" class="mobn" data-mo="${esc(o.c)}" data-st="${esc(o.st)}" data-luc="${Math.floor(o.b/M15)*M15}">Mở chart</button>${nutBN(o.c,"Mở Binance")}</div></article>`;
 }
 let TRUOT = Math.min(5,Math.max(0,+(kho.doc("cbs_truot",.1)??.1)||0));      // trượt giá vào + ra (%), chỉ dùng để thống kê trên web, không gửi cho bot
