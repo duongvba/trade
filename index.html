@@ -1022,9 +1022,9 @@ function tkKeo(ds){                       // thống kê các kèo đã chạm T
   const x=ds.filter(o=>o.tt==="TP"||o.tt==="SL"), w=x.filter(o=>o.tt==="TP").length, sl=o=>o.s/o.v-1;
   return {x, w, R:x.reduce((t,o)=>t+laiKeo(o)/sl(o),0), U:x.reduce((t,o)=>t+laiKeo(o)/(sl(o)+c.phi/100)*c.lo,0)};   // U: theo đúng giá trị lệnh bot gợi ý
 }
-function tkBot(st){                       // kết quả của một setup, hoặc của mọi kèo bot đã nhắn. Bot bản cũ chưa gửi tổng thì cộng từ danh sách kèo
-  if(!KEO.tong){const y=tkKeo((KEO.ds||[]).filter(o=>st?o.st===st:!o.im)); return {n:y.x.length, w:y.w, R:y.R, U:y.U}}
-  const p=(c.phi+TRUOT)/100; return KEO.tong.filter(x=>st?x.st===st:!x.im).reduce((t,x)=>({n:t.n+x.n, w:t.w+x.w, R:t.R+x.A2-p*x.B2, U:t.U+c.lo*(x.A-p*x.B)}),{n:0,w:0,R:0,U:0});
+function tkBot(st){                       // kết quả của một setup, của mọi kèo bot đã nhắn, hoặc "trung": kèo khớp cùng cú giảm nên bot không nhắn lại. Bot bản cũ chưa gửi tổng thì cộng từ danh sách kèo
+  if(!KEO.tong){const y=tkKeo((KEO.ds||[]).filter(o=>st==="trung"?o.im:st?o.st===st:!o.im)); return {n:y.x.length, w:y.w, R:y.R, U:y.U}}
+  const p=(c.phi+TRUOT)/100; return KEO.tong.filter(x=>st==="trung"?x.im:st?x.st===st:!x.im).reduce((t,x)=>({n:t.n+x.n, w:t.w+x.w, R:t.R+x.A2-p*x.B2, U:t.U+c.lo*(x.A-p*x.B)}),{n:0,w:0,R:0,U:0});
 }
 function veKqSU(){                        // dòng kết quả ngay dưới tên từng setup trong mục Thông số
   for(const o of $("ts").querySelectorAll("[data-kq]")){
@@ -1051,8 +1051,8 @@ function veKeo(){
     <div><small>Tổng sau phí, trượt giá</small>${dau(R,"R")}</div>${c.lo>0?`<div><small>Nếu mỗi kèo lỗ tối đa ${so(c.lo)}U</small>${dau(U,"U")}</div>`:""}</div>
     <p class="ghi">Chỉ tính kèo Short bot đã nhắn và đã chạm TP hoặc SL. Đã trừ phí ${so(c.phi)}% và trượt giá ${so(TRUOT)}% mỗi kèo, chưa tính funding.${xong<50?` Mới ${xong} kèo, chưa đủ để kết luận.`:""}</p></div>`;
   const ma=[...new Set([...suBat().map(q=>q.id),...tat.map(o=>o.st)])];
-  const l=KEO.long, hang=(ten,y)=>`<tr><td>${ten}</td><td>${y.n}</td><td>${y.n?Math.round(y.w/y.n*100)+"%":"-"}</td><td>${y.n?dau(y.R,"R"):"-"}</td></tr>`;
-  if(GN.ma && KEO.ds && (l || ma.length>1 && xong)) $("winkeo").innerHTML += `<table class="ss"><tr><th>Từng setup</th><th>Kèo</th><th>Thắng</th><th>Tổng</th></tr>${ma.map(k=>hang(esc(tenSU(k)),tkBot(k))).join("")}${l?hang("Long vượt đỉnh <small>(chạy giấy)</small>",l):""}</table><p class="ghi">Bảng này tính cả kèo khớp cùng cú giảm mà bot không nhắn lần nữa, nên cộng lại có thể nhiều hơn số trên.${l?" Long đã trừ thêm funding.":""}</p>`;
+  const l=KEO.long, hang=(ten,y)=>`<tr><td>${ten}</td><td>${y.n}</td><td>${y.n?Math.round(y.w/y.n*100)+"%":"-"}</td><td>${y.n?(c.lo>0?dau(y.U,"U"):dau(y.R,"R")):"-"}</td></tr>`, tr=tkBot("trung");
+  if(GN.ma && KEO.ds && (l || ma.length>1 && xong)) $("winkeo").innerHTML += `<table class="ss"><tr><th>Từng setup</th><th>Kèo</th><th>Thắng</th><th>Tổng</th></tr>${ma.map(k=>hang(esc(tenSU(k)),tkBot(k))).join("")}${l?hang("Long vượt đỉnh <small>(chạy giấy)</small>",{...l,U:l.R*c.lo}):""}</table><p class="ghi">${tr.n?`Bảng có thêm ${tr.n} kèo trùng (thắng ${tr.w}, ${c.lo>0?dau(tr.U,"U"):dau(tr.R,"R")}): hai setup khớp cùng một cú giảm nên bot chỉ nhắn một lần, ô tổng ở trên cũng chỉ tính một lần.`:""}${l?" Long không nằm trong ô tổng và đã trừ thêm funding.":""}</p>`;
   $("dskeo").innerHTML = ds.length ? [...ds].sort((a,b)=>mo(b)-mo(a)||b.b-a.b).map(o=>o.long?theLong(o):theKeo(o)).join("") :
     `<div class="trong">${!GN.ma ? `Chưa ghép nối với bot.<br>Chép link Apps Script rồi bấm nút dưới, một lần là xong.</div><div class="danlink"><button type="button" class="chinh" data-dan>Dán link Apps Script</button><input id="oma2" inputmode="url" placeholder="Hoặc dán link vào đây" aria-label="Link Apps Script" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="ghi" id="loidan" role="status"></p>` : KEO.loi ? "Chưa tải được kèo." : KEO.ds===null ? "Đang tải" : "Chưa có kèo nào.<br>Bot nhắn kèo qua Telegram là hiện ở đây."}</div>`;
 }
